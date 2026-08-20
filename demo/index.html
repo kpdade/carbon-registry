@@ -1,0 +1,441 @@
+<title>Carbon Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --stone:     #F4F3EF;
+    --surface:   #FFFFFF;
+    --surface-2: #EAE9E3;
+    --ink:       #26231F;
+    --muted:     #6B675F;
+    --hair:      #D8D6CE;
+    --moss:      #5F7742;
+    --moss-soft: #DDE5D2;
+    --oxblood:   #8C3A2B;
+    --ox-soft:   #F0DED9;
+    --sand:      #A8874B;
+    --shadow:    0 1px 2px rgba(38,35,31,.05), 0 10px 28px -14px rgba(38,35,31,.22);
+
+    --display: "Zilla Slab", Rockwell, Georgia, serif;
+    --body:    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:    "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --stone:     #16181A;
+      --surface:   #1E2124;
+      --surface-2: #272B2F;
+      --ink:       #E8E6E0;
+      --muted:     #9A968D;
+      --hair:      #363B40;
+      --moss:      #9BB97A;
+      --moss-soft: #26301C;
+      --oxblood:   #D9765F;
+      --ox-soft:   #3A211B;
+      --sand:      #D2B173;
+      --shadow:    0 1px 2px rgba(0,0,0,.45), 0 10px 28px -14px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --stone:     #16181A;
+    --surface:   #1E2124;
+    --surface-2: #272B2F;
+    --ink:       #E8E6E0;
+    --muted:     #9A968D;
+    --hair:      #363B40;
+    --moss:      #9BB97A;
+    --moss-soft: #26301C;
+    --oxblood:   #D9765F;
+    --ox-soft:   #3A211B;
+    --sand:      #D2B173;
+    --shadow:    0 1px 2px rgba(0,0,0,.45), 0 10px 28px -14px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--stone); color: var(--ink);
+    font-family: var(--body); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* masthead */
+  .masthead { padding: 60px 0 30px; border-bottom: 3px double var(--ink); }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 18px;
+  }
+  h1 {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(42px, 7.5vw, 72px); line-height: 1; letter-spacing: -.02em;
+    margin: 0 0 18px; text-wrap: balance;
+  }
+  .standfirst { font-size: clamp(17px, 2.1vw, 19.5px); color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+  .standfirst strong { color: var(--ink); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; padding: 6px 11px; border-radius: 2px;
+    border: 1px solid var(--hair); background: var(--surface); color: var(--muted);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+  }
+  a.chip:hover { border-color: var(--ink); color: var(--ink); }
+  a.chip:focus-visible, button:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss); flex: none; }
+  .chip.live { border-color: var(--moss); color: var(--moss); }
+
+  /* sections */
+  section { padding-top: 54px; }
+  .sec-head { display: flex; align-items: baseline; gap: 13px; margin-bottom: 8px; }
+  .sec-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--oxblood); flex: none; }
+  h2 {
+    font-family: var(--display); font-weight: 600; font-size: clamp(25px, 3.8vw, 33px);
+    line-height: 1.15; letter-spacing: -.012em; margin: 0; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 66ch; margin: 0 0 26px; }
+  code { font-family: var(--mono); font-size: .85em; background: var(--surface-2); padding: 1px 5px; border-radius: 2px; }
+
+  /* serial band */
+  .band-card { background: var(--surface); border: 1px solid var(--hair); border-radius: 4px; padding: 26px; box-shadow: var(--shadow); }
+  .band-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-bottom: 7px; }
+  .band {
+    position: relative; height: 62px; display: flex; width: 100%; margin: 9px 0;
+    border: 1px solid var(--hair); border-radius: 3px; overflow: hidden; background: var(--surface-2);
+  }
+  .seg { position: relative; height: 100%; border-right: 1px solid var(--hair); overflow: hidden; }
+  .seg:last-child { border-right: none; }
+  .seg-fill { position: absolute; inset: 0; background: var(--moss-soft); }
+  .seg-retired { position: absolute; top: 0; bottom: 0; left: 0; background: var(--oxblood); opacity: .85; }
+  .seg-label {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; font-family: var(--mono); font-size: 10.5px; color: var(--ink);
+    text-align: center; line-height: 1.35; pointer-events: none;
+  }
+  .seg-label b { font-weight: 600; font-size: 11.5px; }
+  /* The selected band has to read clearly over both the pale in-circulation
+     fill and the dark retired fill, so it carries its own outline rather than
+     relying on a tint. */
+  .highlight-marker {
+    position: absolute; top: -7px; bottom: -7px; min-width: 3px;
+    background: color-mix(in srgb, var(--sand) 45%, transparent);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 2px var(--stone);
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 3;
+  }
+  .highlight-marker.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .highlight-marker { transition: none; } }
+  .band-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .band-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+
+  /* stat strip */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; margin-top: 20px; }
+  .stat { background: var(--surface); padding: 14px 16px; }
+  .stat .k { font-family: var(--mono); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+  .stat .v { font-family: var(--display); font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; display: block; line-height: 1.15; }
+  .stat .v small { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .stat.retired .v { color: var(--oxblood); }
+  .stat.out .v { color: var(--moss); }
+
+  /* certificates */
+  .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap: 16px; }
+  .cert {
+    background: var(--surface); border: 1px solid var(--hair); border-radius: 4px;
+    padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit;
+    transition: border-color .2s, transform .2s; position: relative; overflow: hidden;
+  }
+  .cert::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--oxblood); }
+  .cert:hover, .cert.active { border-color: var(--oxblood); transform: translateY(-2px); }
+  .cert-in { padding: 18px 20px 18px 24px; }
+  .cert-id { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .cert-ben { font-family: var(--display); font-size: 19px; font-weight: 600; margin: 5px 0 3px; line-height: 1.25; }
+  .cert-reason { font-size: 13.5px; color: var(--muted); margin: 0 0 13px; }
+  .cert-figures { display: flex; gap: 20px; border-top: 1px solid var(--hair); padding-top: 12px; }
+  .cert-figures div { display: flex; flex-direction: column; }
+  .cert-figures .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cert-figures .v { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cert-hint { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+  /* rules */
+  .rule { background: var(--surface); border: 1px solid var(--hair); border-radius: 4px; padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: start; }
+  .rule + .rule { margin-top: 14px; }
+  .rule h4 { font-family: var(--display); font-size: 19px; font-weight: 600; margin: 0 0 8px; }
+  .rule p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+  .rule p + p { margin-top: 9px; }
+  .rule strong { color: var(--ink); font-weight: 600; }
+  .verdict { font-family: var(--mono); font-size: 11px; text-align: right; flex: none; }
+  .verdict .code { display: block; background: var(--ox-soft); color: var(--oxblood); padding: 7px 10px; border-radius: 3px; font-weight: 600; white-space: nowrap; }
+  .verdict .cap { display: block; color: var(--muted); margin-top: 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  @media (max-width: 620px) { .rule { grid-template-columns: 1fr; } .verdict { text-align: left; } }
+
+  /* tables */
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--hair); border-radius: 4px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 14px; }
+  thead th { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  thead th:first-child, tbody td:first-child { text-align: left; }
+  tbody td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.name { font-family: var(--body); font-weight: 500; }
+  td.ret { color: var(--oxblood); font-weight: 600; }
+  td.hold { color: var(--moss); font-weight: 600; }
+  .dash { color: var(--muted); opacity: .5; }
+
+  /* caveats */
+  .caveat { background: var(--surface); border: 1px solid var(--hair); border-left: 3px solid var(--sand); border-radius: 4px; padding: 22px 24px; }
+  .caveat + .caveat { margin-top: 14px; }
+  .caveat h4 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 9px; }
+  .caveat p { margin: 0 0 11px; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+  .caveat p:last-child { margin-bottom: 0; }
+  .caveat strong { color: var(--ink); font-weight: 600; }
+  .caveat.hard { border-left-color: var(--oxblood); }
+
+  .prov { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.65; }
+  footer { margin-top: 70px; padding-top: 26px; border-top: 3px double var(--ink); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
+  footer a:hover { border-bottom-color: var(--ink); }
+</style>
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">Soroban · Rust · Stellar · USDC</p>
+  <h1>Carbon Registry</h1>
+  <p class="standfirst">
+    Issuance, custody, trade, and permanent retirement of carbon credits, as a smart contract.
+    A credit is worth exactly as much as the registry's ability to guarantee that
+    <strong>the same tonne is never sold twice</strong> — so the integrity rules here are
+    structural, not advisory.
+  </p>
+  <div class="chips">
+    <span class="chip"><span class="dot"></span>30 tests passing</span>
+    <span class="chip">46.6 KB wasm</span>
+    <span class="chip">~1,700 lines Rust</span>
+    <a class="chip live" href="https://stellar.expert/explorer/testnet/contract/CB2DHGNKGK6TPL6WS6M222KXJGHLUBK22VADUB4THVDEITJC6OO2OKUA" target="_blank" rel="noopener"><span class="dot"></span>live on Stellar testnet ↗</a>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>The ledger, as a number line</h2></div>
+  <p class="lede">
+    One serial number is one tonne of CO₂e. Serials are allocated from a counter that only ever
+    increases, so every batch takes a disjoint band and no tonne can exist twice. This is the whole
+    registry — 26,500 tonnes across 3 batches and 2 projects.
+  </p>
+
+  <div class="band-card">
+    <div class="band-scale"><span>serial 1</span><span>serial 26,500</span></div>
+    <div class="band" id="band">
+      <div class="seg" style="width:45.2830%" title="Batch 0 · serials 1–12,000">
+        <div class="seg-fill"></div>
+        <div class="seg-retired" style="width:22.5000%"></div>
+        <div class="seg-label"><b>Batch 0</b>Artibonite Mangrov<br>2024 · 12,000 t</div>
+      </div>
+      <div class="seg" style="width:30.1887%" title="Batch 1 · serials 12,001–20,000">
+        <div class="seg-fill"></div>
+        <div class="seg-retired" style="width:0.0000%"></div>
+        <div class="seg-label"><b>Batch 1</b>Artibonite Mangrov<br>2023 · 8,000 t</div>
+      </div>
+      <div class="seg" style="width:24.5283%" title="Batch 2 · serials 20,001–26,500">
+        <div class="seg-fill"></div>
+        <div class="seg-retired" style="width:12.3077%"></div>
+        <div class="seg-label"><b>Batch 2</b>Nord-Ouest Clean C<br>2024 · 6,500 t</div>
+      </div>
+      <div class="highlight-marker" id="marker"></div>
+    </div>
+    <div class="band-legend">
+      <span><i class="sw" style="background:var(--moss-soft);border:1px solid var(--hair)"></i>in circulation</span>
+      <span><i class="sw" style="background:var(--oxblood)"></i>permanently retired</span>
+      <span><i class="sw" style="background:var(--sand)"></i>selected certificate</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="k">Issued</span><span class="v">26,500<small>t</small></span></div>
+      <div class="stat out"><span class="k">Outstanding</span><span class="v">23,000<small>t</small></span></div>
+      <div class="stat retired"><span class="k">Retired</span><span class="v">3,500<small>t</small></span></div>
+      <div class="stat"><span class="k">Next serial</span><span class="v">26,501</span></div>
+    </div>
+  </div>
+  <p class="prov">
+    Every figure here came out of the contract, not a mock-up. The test
+    <code>every_issued_tonne_is_either_held_or_retired</code> asserts
+    <code>issued == held + retired</code> after churn across two projects, four holders, transfers,
+    a sale and three retirements — which is why outstanding and retired sum to issued above.
+  </p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>What a buyer actually walks away with</h2></div>
+  <p class="lede">
+    Not a token — a certificate. It names who the claim is for, what it offsets, and the exact band
+    of serials consumed. Click one to see its band located on the ledger above.
+  </p>
+  <div class="certs" id="certs">
+      <button class="cert" data-start="1" data-end="1200" aria-pressed="false">
+        <div class="cert-in">
+          <span class="cert-id">Retirement certificate #0</span>
+          <p class="cert-ben">Aurora Logistics S.A.</p>
+          <p class="cert-reason">FY2026 Scope 1 fleet emissions</p>
+          <div class="cert-figures">
+            <div><span class="k">Tonnes</span><span class="v">1,200</span></div>
+            <div><span class="k">Serials</span><span class="v">1–1,200</span></div>
+            <div><span class="k">Batch</span><span class="v">0</span></div>
+          </div>
+          <p class="cert-hint">Click to locate on the ledger above</p>
+        </div>
+      </button>
+      <button class="cert" data-start="1201" data-end="2700" aria-pressed="false">
+        <div class="cert-in">
+          <span class="cert-id">Retirement certificate #1</span>
+          <p class="cert-ben">Meridian Foods Ltd</p>
+          <p class="cert-reason">FY2026 Scope 2 electricity</p>
+          <div class="cert-figures">
+            <div><span class="k">Tonnes</span><span class="v">1,500</span></div>
+            <div><span class="k">Serials</span><span class="v">1,201–2,700</span></div>
+            <div><span class="k">Batch</span><span class="v">0</span></div>
+          </div>
+          <p class="cert-hint">Click to locate on the ledger above</p>
+        </div>
+      </button>
+      <button class="cert" data-start="20001" data-end="20800" aria-pressed="false">
+        <div class="cert-in">
+          <span class="cert-id">Retirement certificate #2</span>
+          <p class="cert-ben">Aurora Logistics S.A.</p>
+          <p class="cert-reason">FY2026 business travel</p>
+          <div class="cert-figures">
+            <div><span class="k">Tonnes</span><span class="v">800</span></div>
+            <div><span class="k">Serials</span><span class="v">20,001–20,800</span></div>
+            <div><span class="k">Batch</span><span class="v">2</span></div>
+          </div>
+          <p class="cert-hint">Click to locate on the ledger above</p>
+        </div>
+      </button>
+  </div>
+  <p class="prov">
+    Certificates 0 and 1 take adjacent bands from the same batch — 1–1,200 then 1,201–2,700 — because
+    retirement consumes serials from the front of the unretired range. Two buyers, two claims, zero
+    overlap, and no way for either band to be issued or retired again.
+  </p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Four rules the contract enforces</h2></div>
+  <p class="lede">
+    Each of these was exercised against the live testnet deployment. The codes on the right are the
+    real rejections the network returned, not test-suite assertions.
+  </p>
+  <div class="rule">
+    <div><h4>A developer cannot verify their own project</h4><p>Separation of duties is the difference between a registry and a rubber stamp. The check holds even when the developer holds full accreditation — the contract compares the two addresses and refuses.</p><p>The same conflict is closed in the market: a verifier cannot list credits from a project they attested, so they can't sign off generously and then sell into the supply they created.</p></div>
+    <div class="verdict"><span class="code">Error(Contract, #11)</span><span class="cap">self-verification</span></div>
+  </div>
+  <div class="rule">
+    <div><h4>Attestation sets a ceiling nothing can raise</h4><p>A verifier's attestation fixes the maximum tonnes a project can <em>ever</em> issue. No code path raises it — not the verifier's, not the registry operator's. Issuance across every vintage accumulates against the one number.</p><p>Re-verifying to smuggle in a larger figure is refused separately. On testnet, issuing 40,000 t against a 50,000 t ceiling with 12,000 t already out was rejected.</p></div>
+    <div class="verdict"><span class="code">Error(Contract, #15)</span><span class="cap">exceeds ceiling</span></div>
+  </div>
+  <div class="rule">
+    <div><h4>A verifier cannot trade what they attested</h4><p>Holding credits from a project you personally signed off is the textbook conflict of interest. The market path refuses the listing outright, even when the credits were transferred in legitimately.</p></div>
+    <div class="verdict"><span class="code">Error(Contract, #22)</span><span class="cap">verifier conflict</span></div>
+  </div>
+  <div class="rule">
+    <div><h4>Retirement is a one-way door</h4><p>Retiring moves tonnes out of circulation permanently and writes a certificate naming the beneficiary, the reason, and the exact serial band. Nothing transfers, sells, or un-retires them.</p><p>A second attempt doesn't hit a special guard — it fails on a holding that no longer exists, which is the stronger form of the guarantee.</p></div>
+    <div class="verdict"><span class="code">Error(Contract, #16)</span><span class="cap">already retired</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Who holds what</h2></div>
+  <p class="lede">
+    Chain of custody across the registry: what remains in circulation, and what has been claimed and
+    burned.
+  </p>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th scope="col">Party</th><th scope="col">Batch</th><th scope="col">Tonnes</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Developer A</td><td>Batch 0</td><td class="hold">8,800</td></tr>
+        <tr><td class="name">Developer A</td><td>Batch 1</td><td class="hold">8,000</td></tr>
+        <tr><td class="name">Developer B</td><td>Batch 2</td><td class="hold">4,500</td></tr>
+        <tr><td class="name">Broker</td><td>Batch 0</td><td class="hold">500</td></tr>
+        <tr><td class="name">Broker</td><td>Batch 2</td><td class="hold">1,200</td></tr>
+        <tr><td class="name">Aurora Logistics S.A.</td><td>Batch 0</td><td class="ret">1,200 retired</td></tr>
+        <tr><td class="name">Meridian Foods Ltd</td><td>Batch 0</td><td class="ret">1,500 retired</td></tr>
+        <tr><td class="name">Aurora Logistics S.A.</td><td>Batch 2</td><td class="ret">800 retired</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>What this cannot do</h2></div>
+  <p class="lede">
+    A registry has to be trusted by people who did not build it, so the limits matter more than the
+    features.
+  </p>
+
+  <div class="caveat hard">
+    <h4>It enforces procedural integrity, not physical reality</h4>
+    <p>The contract can prove a specific accredited verifier attested, that issuance never breached
+    the ceiling, that a serial was allocated once, and that a retired tonne never moved again. All
+    checkable by a stranger reading the ledger.</p>
+    <p><strong>It cannot prove the trees exist.</strong> If a verifier attests to 50,000 tonnes that
+    never happened, the contract will faithfully issue 50,000 perfectly-serialised, fully-auditable,
+    worthless credits. This is the actual failure mode of voluntary carbon markets — the 2023
+    rainforest-offset investigations found over-credited baselines, not broken bookkeeping. Putting
+    a registry on-chain narrows the fraud surface to the attestation itself. It does not remove it.</p>
+  </div>
+
+  <div class="caveat">
+    <h4>Double-counting is prevented only inside this registry</h4>
+    <p>A project already issued credits in Verra or Gold Standard could register here and issue the
+    same tonnes again. Cross-registry reconciliation is the hard, genuinely unsolved part of this
+    problem, and it is not attempted here.</p>
+  </div>
+
+  <div class="caveat">
+    <h4>Non-permanence is not modelled</h4>
+    <p>A forest can burn. Real registries hold a buffer pool against reversal risk; retirement here
+    is permanent even when the sequestration turns out not to be.</p>
+  </div>
+
+  <div class="caveat">
+    <h4>Offers are quotes, not escrow — and are not audited</h4>
+    <p>A seller can dispose of listed credits and leave a stale offer. The buy path fails safely,
+    moving credits before payment so a stale offer rejects rather than taking money, but a busy
+    market wants real escrow. And 30 tests are not an audit.</p>
+  </div>
+</section>
+
+<footer>
+  <span>Built with Rust, Soroban SDK 27, and AI-assisted development.</span>
+  <span><a href="https://github.com/kpdade/carbon-registry" target="_blank" rel="noopener">Source and full design notes on GitHub ↗</a></span>
+</footer>
+
+</div>
+
+<script>
+  const TOTAL  = 26500;
+  const band   = document.getElementById('band');
+  const marker = document.getElementById('marker');
+  const certs  = [...document.querySelectorAll('.cert')];
+  let active = null;
+
+  function locate(btn) {
+    if (active === btn) {
+      active.classList.remove('active');
+      active.setAttribute('aria-pressed', 'false');
+      marker.classList.remove('on');
+      active = null;
+      return;
+    }
+    certs.forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    active = btn;
+
+    const start = Number(btn.dataset.start), end = Number(btn.dataset.end);
+    // Serials are 1-indexed and inclusive, so the band covers end - start + 1 tonnes.
+    marker.style.left  = ((start - 1) / TOTAL * 100) + '%';
+    marker.style.width = ((end - start + 1) / TOTAL * 100) + '%';
+    marker.classList.add('on');
+  }
+
+  certs.forEach(btn => btn.addEventListener('click', () => locate(btn)));
+</script>

@@ -1,0 +1,24 @@
+{
+  "projects": [
+    { "id": 0, "name": "Artibonite Mangrove Restoration", "methodology": "VM0033 Tidal Wetland Restoration", "country": "HT", "ceiling": 50000, "issued": 20000 },
+    { "id": 1, "name": "Nord-Ouest Clean Cookstoves", "methodology": "AMS-II.G Efficient Cookstoves", "country": "HT", "ceiling": 15000, "issued": 6500 }
+  ],
+  "batches": [
+    { "id": 0, "projectId": 0, "vintage": 2024, "amount": 12000, "serialStart": 1, "serialEnd": 12000, "retired": 2700 },
+    { "id": 1, "projectId": 0, "vintage": 2023, "amount": 8000, "serialStart": 12001, "serialEnd": 20000, "retired": 0 },
+    { "id": 2, "projectId": 1, "vintage": 2024, "amount": 6500, "serialStart": 20001, "serialEnd": 26500, "retired": 800 }
+  ],
+  "retirements": [
+    { "id": 0, "batchId": 0, "beneficiary": "Aurora Logistics S.A.", "reason": "FY2026 Scope 1 fleet emissions", "amount": 1200, "serialStart": 1, "serialEnd": 1200 },
+    { "id": 1, "batchId": 0, "beneficiary": "Meridian Foods Ltd", "reason": "FY2026 Scope 2 electricity", "amount": 1500, "serialStart": 1201, "serialEnd": 2700 },
+    { "id": 2, "batchId": 2, "beneficiary": "Aurora Logistics S.A.", "reason": "FY2026 business travel", "amount": 800, "serialStart": 20001, "serialEnd": 20800 }
+  ],
+  "holdings": [
+    { "holder": "Developer A", "batchId": 0, "amount": 8800 },
+    { "holder": "Developer A", "batchId": 1, "amount": 8000 },
+    { "holder": "Developer B", "batchId": 2, "amount": 4500 },
+    { "holder": "Broker", "batchId": 0, "amount": 500 },
+    { "holder": "Broker", "batchId": 2, "amount": 1200 }
+  ],
+  "totals": { "issued": 26500, "retired": 3500, "outstanding": 23000, "nextSerial": 26501 }
+}
