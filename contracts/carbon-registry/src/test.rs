@@ -673,8 +673,6 @@ fn the_admin_cannot_touch_a_single_tonne() {
 #[test]
 #[ignore]
 fn dump_demo_trace() {
-    use std::string::ToString;
-
     let f = Fixture::new();
     let dev2 = Address::generate(&f.env);
     let corp = Address::generate(&f.env);
@@ -696,7 +694,9 @@ fn dump_demo_trace() {
     let b2 = f.client.issue(&f.verifier, &p1, &2024, &6_500);
 
     // Trade: the developer sells into the market, a corporate buys.
-    let o0 = f.client.list_for_sale(&f.developer, &b0, &5_000, &(14 * USDC));
+    let o0 = f
+        .client
+        .list_for_sale(&f.developer, &b0, &5_000, &(14 * USDC));
     f.client.buy(&f.buyer, &o0, &3_200);
     f.client.transfer(&f.buyer, &corp, &b0, &1_500);
     let o1 = f.client.list_for_sale(&dev2, &b2, &4_000, &(9 * USDC));
@@ -704,16 +704,25 @@ fn dump_demo_trace() {
 
     // Retirements against named claims.
     let r0 = f.client.retire(
-        &f.buyer, &b0, &1_200,
-        &f.s("Aurora Logistics S.A."), &f.s("FY2026 Scope 1 fleet emissions"),
+        &f.buyer,
+        &b0,
+        &1_200,
+        &f.s("Aurora Logistics S.A."),
+        &f.s("FY2026 Scope 1 fleet emissions"),
     );
     let r1 = f.client.retire(
-        &corp, &b0, &1_500,
-        &f.s("Meridian Foods Ltd"), &f.s("FY2026 Scope 2 electricity"),
+        &corp,
+        &b0,
+        &1_500,
+        &f.s("Meridian Foods Ltd"),
+        &f.s("FY2026 Scope 2 electricity"),
     );
     let r2 = f.client.retire(
-        &f.buyer, &b2, &800,
-        &f.s("Aurora Logistics S.A."), &f.s("FY2026 business travel"),
+        &f.buyer,
+        &b2,
+        &800,
+        &f.s("Aurora Logistics S.A."),
+        &f.s("FY2026 business travel"),
     );
 
     let batches = [b0, b1, b2];
@@ -728,23 +737,38 @@ fn dump_demo_trace() {
         let b = f.client.get_batch(&id);
         std::format!(
             r#"    {{ "id": {}, "projectId": {}, "vintage": {}, "amount": {}, "serialStart": {}, "serialEnd": {}, "retired": {} }}"#,
-            b.id, b.project_id, b.vintage, b.amount, b.serial_start, b.serial_end, b.retired
+            b.id,
+            b.project_id,
+            b.vintage,
+            b.amount,
+            b.serial_start,
+            b.serial_end,
+            b.retired
         )
     };
     let rj = |id: u32| {
         let r = f.client.get_retirement(&id);
         std::format!(
             r#"    {{ "id": {}, "batchId": {}, "beneficiary": "{}", "reason": "{}", "amount": {}, "serialStart": {}, "serialEnd": {} }}"#,
-            r.id, r.batch_id, r.beneficiary.to_string(), r.reason.to_string(),
-            r.amount, r.serial_start, r.serial_end
+            r.id,
+            r.batch_id,
+            r.beneficiary,
+            r.reason,
+            r.amount,
+            r.serial_start,
+            r.serial_end
         )
     };
     let pj = |id: u32| {
         let p = f.client.get_project(&id);
         std::format!(
             r#"    {{ "id": {}, "name": "{}", "methodology": "{}", "country": "{}", "ceiling": {}, "issued": {} }}"#,
-            p.id, p.name.to_string(), p.methodology.to_string(), p.country.to_string(),
-            p.ceiling, p.issued
+            p.id,
+            p.name,
+            p.methodology,
+            p.country,
+            p.ceiling,
+            p.issued
         )
     };
 
@@ -755,7 +779,9 @@ fn dump_demo_trace() {
             if amt > 0 {
                 holdings.push(std::format!(
                     r#"    {{ "holder": "{}", "batchId": {}, "amount": {} }}"#,
-                    label, b, amt
+                    label,
+                    b,
+                    amt
                 ));
             }
         }
@@ -779,7 +805,11 @@ fn dump_demo_trace() {
   "totals": {{ "issued": {}, "retired": {}, "outstanding": {}, "nextSerial": {} }}
 }}"#,
         [pj(p0), pj(p1)].join(",\n"),
-        batches.iter().map(|b| bj(*b)).collect::<std::vec::Vec<_>>().join(",\n"),
+        batches
+            .iter()
+            .map(|b| bj(*b))
+            .collect::<std::vec::Vec<_>>()
+            .join(",\n"),
         [rj(r0), rj(r1), rj(r2)].join(",\n"),
         holdings.join(",\n"),
         f.client.total_issued(),
