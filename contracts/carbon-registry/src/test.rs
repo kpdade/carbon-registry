@@ -69,9 +69,9 @@ impl<'a> Fixture<'a> {
     fn register(&self) -> u32 {
         self.client.register_project(
             &self.developer,
-            &self.s("Artibonite Mangrove Restoration"),
+            &self.s("Mahakam Delta Mangrove Restoration"),
             &self.s("VM0033 Tidal Wetland Restoration"),
-            &self.s("HT"),
+            &self.s("ID"),
         )
     }
 
@@ -308,9 +308,9 @@ fn serials_are_never_reused_even_across_projects() {
     let (_, b1) = f.issued_batch(1_000, 500);
     let p2 = f.client.register_project(
         &dev2,
-        &f.s("Cap-Haitien Cookstove Efficiency"),
+        &f.s("Kisumu Cookstove Efficiency"),
         &f.s("AMS-II.G"),
-        &f.s("HT"),
+        &f.s("KE"),
     );
     f.client.verify_project(&f.verifier, &p2, &(1_000));
     let b2 = f.client.issue(&f.verifier, &p2, &2024, &300);
@@ -334,7 +334,7 @@ fn retiring_writes_a_certificate_and_burns_the_holding() {
         &f.buyer,
         &bid,
         &250,
-        &f.s("Groupe Verre Caraibes S.A."),
+        &f.s("Halden Glassworks AS"),
         &f.s("FY2026 Scope 1 emissions"),
     );
 
@@ -342,7 +342,7 @@ fn retiring_writes_a_certificate_and_burns_the_holding() {
     assert_eq!(cert.batch_id, bid);
     assert_eq!(cert.retired_by, f.buyer);
     assert_eq!(cert.amount, 250);
-    assert_eq!(cert.beneficiary, f.s("Groupe Verre Caraibes S.A."));
+    assert_eq!(cert.beneficiary, f.s("Halden Glassworks AS"));
     assert_eq!((cert.serial_start, cert.serial_end), (1, 250));
     assert_eq!(cert.retired_at, 1_780_000_000);
 
@@ -556,9 +556,9 @@ fn every_issued_tonne_is_either_held_or_retired() {
     let (_, b1) = f.issued_batch(5_000, 2_000);
     let p2 = f.client.register_project(
         &dev2,
-        &f.s("Nord-Ouest Agroforestry"),
+        &f.s("Chiapas Agroforestry"),
         &f.s("VM0047"),
-        &f.s("HT"),
+        &f.s("MX"),
     );
     f.client.verify_project(&f.verifier, &p2, &(5_000));
     let b2 = f.client.issue(&f.verifier, &p2, &2023, &1_500);
@@ -686,9 +686,9 @@ fn dump_demo_trace() {
     // Project 1: a cookstove programme under a different developer.
     let p1 = f.client.register_project(
         &dev2,
-        &f.s("Nord-Ouest Clean Cookstoves"),
+        &f.s("Kisumu Clean Cookstoves"),
         &f.s("AMS-II.G Efficient Cookstoves"),
-        &f.s("HT"),
+        &f.s("KE"),
     );
     f.client.verify_project(&f.verifier, &p1, &15_000);
     let b2 = f.client.issue(&f.verifier, &p1, &2024, &6_500);

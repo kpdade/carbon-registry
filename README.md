@@ -29,6 +29,17 @@ issued 12,000 t of 2024 vintage (serials 1–12,000). 5,000 t were listed at
 *Aurora Logistics S.A.* against their FY2026 Scope 1 fleet emissions —
 certificate #0, serials 1–2,000.
 
+## Try it
+
+[`demo/index.html`](demo/index.html) is a single-file sandbox app: open it in a browser and
+operate the registry as any of its parties — the operator, two verifiers, two developers, two
+buyers. Register and verify a project, issue a batch, sell it, retire it and get the certificate,
+or use **Try to break it** to attempt the four abuses the contract exists to stop.
+
+The sandbox runs an in-browser port of the contract's checks — same order, same error codes —
+seeded to mirror the testnet run. Nothing is signed or broadcast; the deployed contract above is
+the real thing.
+
 ## Quickstart
 
 ```bash
@@ -151,7 +162,7 @@ contracts/carbon-registry/src/
   storage.rs   typed storage wrapper, TTL extension in one place
   events.rs    typed #[contractevent] definitions
   test.rs      behavioural test suite
-demo/          interactive walkthrough, built from real contract output
+demo/          sandbox app (index.html) and real contract output (trace.json)
 NOTES.md       design decisions and known limitations
 ```
 

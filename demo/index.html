@@ -1,21 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carbon Registry</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
   :root {
     --stone:     #F4F3EF;
     --surface:   #FFFFFF;
-    --surface-2: #EAE9E3;
+    --surface-2: #EDECE6;
     --ink:       #26231F;
     --muted:     #6B675F;
-    --hair:      #D8D6CE;
-    --moss:      #5F7742;
-    --moss-soft: #DDE5D2;
+    --hair:      #DAD8D0;
+    --moss:      #56703A;
+    --moss-soft: #DEE6D2;
     --oxblood:   #8C3A2B;
-    --ox-soft:   #F0DED9;
+    --ox-soft:   #F2DFD9;
     --sand:      #A8874B;
-    --shadow:    0 1px 2px rgba(38,35,31,.05), 0 10px 28px -14px rgba(38,35,31,.22);
+    --sand-soft: #F1E7D3;
+    --on-ink:    #FFFFFF;
+    --shadow:    0 1px 2px rgba(38,35,31,.05), 0 12px 32px -16px rgba(38,35,31,.25);
 
     --display: "Zilla Slab", Rockwell, Georgia, serif;
     --body:    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -23,419 +30,1235 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --stone:     #16181A;
-      --surface:   #1E2124;
-      --surface-2: #272B2F;
-      --ink:       #E8E6E0;
-      --muted:     #9A968D;
-      --hair:      #363B40;
-      --moss:      #9BB97A;
-      --moss-soft: #26301C;
-      --oxblood:   #D9765F;
-      --ox-soft:   #3A211B;
-      --sand:      #D2B173;
-      --shadow:    0 1px 2px rgba(0,0,0,.45), 0 10px 28px -14px rgba(0,0,0,.7);
+      --stone:     #141618;
+      --surface:   #1C1F22;
+      --surface-2: #262A2E;
+      --ink:       #E9E7E1;
+      --muted:     #9C988F;
+      --hair:      #343A3F;
+      --moss:      #A3C180;
+      --moss-soft: #25301B;
+      --oxblood:   #E0806A;
+      --ox-soft:   #3B221C;
+      --sand:      #D5B478;
+      --sand-soft: #352C1C;
+      --on-ink:    #141618;
+      --shadow:    0 1px 2px rgba(0,0,0,.45), 0 12px 32px -16px rgba(0,0,0,.75);
     }
   }
   :root[data-theme="dark"] {
-    --stone:     #16181A;
-    --surface:   #1E2124;
-    --surface-2: #272B2F;
-    --ink:       #E8E6E0;
-    --muted:     #9A968D;
-    --hair:      #363B40;
-    --moss:      #9BB97A;
-    --moss-soft: #26301C;
-    --oxblood:   #D9765F;
-    --ox-soft:   #3A211B;
-    --sand:      #D2B173;
-    --shadow:    0 1px 2px rgba(0,0,0,.45), 0 10px 28px -14px rgba(0,0,0,.7);
+    --stone:     #141618;
+    --surface:   #1C1F22;
+    --surface-2: #262A2E;
+    --ink:       #E9E7E1;
+    --muted:     #9C988F;
+    --hair:      #343A3F;
+    --moss:      #A3C180;
+    --moss-soft: #25301B;
+    --oxblood:   #E0806A;
+    --ox-soft:   #3B221C;
+    --sand:      #D5B478;
+    --sand-soft: #352C1C;
+    --on-ink:    #141618;
+    --shadow:    0 1px 2px rgba(0,0,0,.45), 0 12px 32px -16px rgba(0,0,0,.75);
   }
 
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
   body {
     margin: 0; background: var(--stone); color: var(--ink);
-    font-family: var(--body); font-size: 16px; line-height: 1.6;
+    font-family: var(--body); font-size: 14.5px; line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px 96px; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-  /* masthead */
-  .masthead { padding: 60px 0 30px; border-bottom: 3px double var(--ink); }
-  .eyebrow {
-    font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .18em;
-    text-transform: uppercase; color: var(--muted); margin: 0 0 18px;
+  /* ------------------------------------------------------------ top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap;
+    padding: 11px 24px; background: var(--surface); border-bottom: 1px solid var(--hair);
   }
-  h1 {
-    font-family: var(--display); font-weight: 700;
-    font-size: clamp(42px, 7.5vw, 72px); line-height: 1; letter-spacing: -.02em;
-    margin: 0 0 18px; text-wrap: balance;
+  .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; }
+  .mark {
+    width: 28px; height: 28px; border-radius: 4px; flex: none;
+    background: linear-gradient(90deg, var(--oxblood) 0 34%, var(--moss-soft) 34% 100%);
+    box-shadow: inset 0 0 0 1px var(--hair);
   }
-  .standfirst { font-size: clamp(17px, 2.1vw, 19.5px); color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
-  .standfirst strong { color: var(--ink); font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; padding: 6px 11px; border-radius: 2px;
-    border: 1px solid var(--hair); background: var(--surface); color: var(--muted);
-    text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+  .brand strong { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.01em; display: block; line-height: 1.1; }
+  .brand small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; }
+  .net {
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 11px; border: 1px solid var(--hair); border-radius: 20px; text-decoration: none;
   }
-  a.chip:hover { border-color: var(--ink); color: var(--ink); }
-  a.chip:focus-visible, button:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
-  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss); flex: none; }
-  .chip.live { border-color: var(--moss); color: var(--moss); }
+  .net:hover { border-color: var(--ink); color: var(--ink); }
+  .net .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sand); flex: none; }
+  .actor { display: flex; align-items: center; gap: 10px; }
+  .actor label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .actor select {
+    padding: 7px 30px 7px 11px; border: 1px solid var(--ink); border-radius: 4px;
+    background: var(--surface); font-weight: 600; min-width: 210px; cursor: pointer;
+  }
+  .wallet { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .wallet b { color: var(--ink); font-weight: 600; }
+  .notice {
+    font-size: 12.5px; color: var(--muted); background: var(--surface-2);
+    padding: 8px 24px; border-bottom: 1px solid var(--hair); text-align: center;
+  }
+  .notice strong { color: var(--ink); font-weight: 600; }
 
-  /* sections */
-  section { padding-top: 54px; }
-  .sec-head { display: flex; align-items: baseline; gap: 13px; margin-bottom: 8px; }
-  .sec-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--oxblood); flex: none; }
-  h2 {
-    font-family: var(--display); font-weight: 600; font-size: clamp(25px, 3.8vw, 33px);
-    line-height: 1.15; letter-spacing: -.012em; margin: 0; text-wrap: balance;
+  /* ------------------------------------------------------------ layout */
+  .app {
+    max-width: 1360px; margin: 0 auto; padding: 22px 24px 70px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 22px; align-items: start;
   }
-  .lede { color: var(--muted); max-width: 66ch; margin: 0 0 26px; }
-  code { font-family: var(--mono); font-size: .85em; background: var(--surface-2); padding: 1px 5px; border-radius: 2px; }
+  .side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; max-height: calc(100vh - 96px); overflow-y: auto; padding-bottom: 4px; }
+  @media (max-width: 1020px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; max-height: none; overflow: visible; }
+  }
+  @media (max-width: 640px) {
+    .topbar, .notice { padding-left: 16px; padding-right: 16px; }
+    .app { padding: 16px 16px 60px; }
+    .actor { width: 100%; }
+    .actor select { flex: 1; min-width: 0; }
+  }
 
-  /* serial band */
-  .band-card { background: var(--surface); border: 1px solid var(--hair); border-radius: 4px; padding: 26px; box-shadow: var(--shadow); }
-  .band-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-bottom: 7px; }
-  .band {
-    position: relative; height: 62px; display: flex; width: 100%; margin: 9px 0;
-    border: 1px solid var(--hair); border-radius: 3px; overflow: hidden; background: var(--surface-2);
+  /* ------------------------------------------------------------ tabs */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--hair); margin-bottom: 20px; overflow-x: auto; }
+  .tab {
+    padding: 10px 15px; border: none; background: none; cursor: pointer; white-space: nowrap;
+    font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
   }
-  .seg { position: relative; height: 100%; border-right: 1px solid var(--hair); overflow: hidden; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--oxblood); font-weight: 600; }
+  .tab .count { font-family: var(--mono); font-size: 11px; background: var(--surface-2); padding: 1px 7px; border-radius: 10px; margin-left: 6px; color: var(--muted); }
+  .panel[hidden] { display: none; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel-head h2 { font-family: var(--display); font-size: 25px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .panel-head p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* ------------------------------------------------------------ cards */
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 18px; }
+  main .card + .card { margin-top: 16px; }  /* the sidebar spaces its cards with gap */
+  .card h3 { font-size: 14.5px; font-weight: 600; margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+  .eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 14px 16px; }
+  .kpi .v { font-family: var(--display); font-size: 27px; font-weight: 600; line-height: 1.15; display: block; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+  .kpi.out .v { color: var(--moss); }
+  .kpi.ret .v { color: var(--oxblood); }
+  .kpi.flash { animation: flash .9s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 3px var(--sand); } to { box-shadow: 0 0 0 0 transparent; } }
+
+  /* serial ledger */
+  .ledger-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin: 4px 0 6px; }
+  .ledger { position: relative; display: flex; height: 58px; border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+  .seg { position: relative; height: 100%; border-right: 1px solid var(--surface); min-width: 2px; transition: flex-grow .5s; }
   .seg:last-child { border-right: none; }
-  .seg-fill { position: absolute; inset: 0; background: var(--moss-soft); }
-  .seg-retired { position: absolute; top: 0; bottom: 0; left: 0; background: var(--oxblood); opacity: .85; }
-  .seg-label {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; font-family: var(--mono); font-size: 10.5px; color: var(--ink);
-    text-align: center; line-height: 1.35; pointer-events: none;
-  }
-  .seg-label b { font-weight: 600; font-size: 11.5px; }
-  /* The selected band has to read clearly over both the pale in-circulation
-     fill and the dark retired fill, so it carries its own outline rather than
-     relying on a tint. */
-  .highlight-marker {
-    position: absolute; top: -7px; bottom: -7px; min-width: 3px;
-    background: color-mix(in srgb, var(--sand) 45%, transparent);
-    border: 2px solid var(--ink);
-    box-shadow: 0 0 0 2px var(--stone);
-    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 3;
-  }
-  .highlight-marker.on { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .highlight-marker { transition: none; } }
-  .band-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-  .band-legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+  .seg .fill { position: absolute; inset: 0; background: var(--moss-soft); }
+  .seg .ret { position: absolute; top: 0; bottom: 0; left: 0; background: var(--oxblood); opacity: .88; transition: width .5s; }
+  .seg .lbl { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; font-family: var(--mono); font-size: 10.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; pointer-events: none; }
+  .seg .lbl b { font-weight: 600; }
+  /* Labels sit over both the pale and the retired fill, so they carry their own ground. */
+  .seg .lbl span { align-self: flex-start; background: color-mix(in srgb, var(--surface) 88%, transparent); padding: 2px 6px; border-radius: 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .seg.new { animation: flash 1.2s ease-out; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 11px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; flex: none; display: inline-block; }
 
-  /* stat strip */
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; margin-top: 20px; }
-  .stat { background: var(--surface); padding: 14px 16px; }
-  .stat .k { font-family: var(--mono); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
-  .stat .v { font-family: var(--display); font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; display: block; line-height: 1.15; }
-  .stat .v small { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
-  .stat.retired .v { color: var(--oxblood); }
-  .stat.out .v { color: var(--moss); }
+  /* testnet card */
+  .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .live-grid { grid-template-columns: 1fr; } }
+  .addr { font-family: var(--mono); font-size: 11.5px; word-break: break-all; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
+  .addr:hover { border-bottom-color: var(--ink); }
+  .codes { display: grid; gap: 7px; margin-top: 4px; }
+  .codes div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .codes code { font-family: var(--mono); font-size: 11.5px; color: var(--oxblood); background: var(--ox-soft); padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
+  .facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  .facts b { color: var(--ink); font-weight: 600; }
 
-  /* certificates */
-  .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap: 16px; }
-  .cert {
-    background: var(--surface); border: 1px solid var(--hair); border-radius: 4px;
-    padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit;
-    transition: border-color .2s, transform .2s; position: relative; overflow: hidden;
-  }
-  .cert::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--oxblood); }
-  .cert:hover, .cert.active { border-color: var(--oxblood); transform: translateY(-2px); }
-  .cert-in { padding: 18px 20px 18px 24px; }
-  .cert-id { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .cert-ben { font-family: var(--display); font-size: 19px; font-weight: 600; margin: 5px 0 3px; line-height: 1.25; }
-  .cert-reason { font-size: 13.5px; color: var(--muted); margin: 0 0 13px; }
-  .cert-figures { display: flex; gap: 20px; border-top: 1px solid var(--hair); padding-top: 12px; }
-  .cert-figures div { display: flex; flex-direction: column; }
-  .cert-figures .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .cert-figures .v { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .cert-hint { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 12px; }
+  /* pills */
+  .pill { font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius: 20px; white-space: nowrap; display: inline-block; }
+  .pill.Verified   { background: var(--moss-soft); color: var(--moss); }
+  .pill.Registered { background: var(--surface-2); color: var(--muted); }
+  .pill.Suspended  { background: var(--ox-soft); color: var(--oxblood); }
+  .pill.role       { background: var(--surface-2); color: var(--ink); }
+  .pill.ok         { background: var(--moss-soft); color: var(--moss); }
+  .pill.no         { background: var(--sand-soft); color: var(--sand); }
 
-  /* rules */
-  .rule { background: var(--surface); border: 1px solid var(--hair); border-radius: 4px; padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: start; }
-  .rule + .rule { margin-top: 14px; }
-  .rule h4 { font-family: var(--display); font-size: 19px; font-weight: 600; margin: 0 0 8px; }
-  .rule p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
-  .rule p + p { margin-top: 9px; }
-  .rule strong { color: var(--ink); font-weight: 600; }
-  .verdict { font-family: var(--mono); font-size: 11px; text-align: right; flex: none; }
-  .verdict .code { display: block; background: var(--ox-soft); color: var(--oxblood); padding: 7px 10px; border-radius: 3px; font-weight: 600; white-space: nowrap; }
-  .verdict .cap { display: block; color: var(--muted); margin-top: 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-  @media (max-width: 620px) { .rule { grid-template-columns: 1fr; } .verdict { text-align: left; } }
+  /* projects */
+  .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .proj { background: var(--surface); border: 1px solid var(--hair); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .proj.new { animation: flash 1.2s ease-out; }
+  .proj-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+  .proj h4 { font-family: var(--display); font-size: 19px; font-weight: 600; margin: 0; line-height: 1.2; }
+  .proj .meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .meter-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .meter-row b { color: var(--ink); font-weight: 600; }
+  .meter { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--moss); border-radius: 4px; transition: width .5s; }
+  .meter.full i { background: var(--sand); }
+  .batches { display: grid; gap: 6px; }
+  .batch { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-family: var(--mono); font-size: 11.5px; padding: 7px 10px; background: var(--stone); border-radius: 4px; }
+  .batch .serials { color: var(--muted); }
+  .batch .r { color: var(--oxblood); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  .empty { color: var(--muted); font-size: 13px; padding: 26px; text-align: center; border: 1px dashed var(--hair); border-radius: 6px; }
 
   /* tables */
-  .tbl-scroll { overflow-x: auto; border: 1px solid var(--hair); border-radius: 4px; background: var(--surface); }
-  table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 14px; }
-  thead th { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 12px 16px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
-  thead th:first-child, tbody td:first-child { text-align: left; }
-  tbody td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--hair); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  tbody tr:last-child td { border-bottom: none; }
-  td.name { font-family: var(--body); font-weight: 500; }
-  td.ret { color: var(--oxblood); font-weight: 600; }
-  td.hold { color: var(--moss); font-weight: 600; }
-  .dash { color: var(--muted); opacity: .5; }
+  .tbl { overflow-x: auto; border: 1px solid var(--hair); border-radius: 6px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+  th { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td.r, th.r { text-align: right; }
+  tr.closed td { color: var(--muted); }
+  .buy { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+  .buy input { width: 86px; padding: 6px 8px; border: 1px solid var(--hair); border-radius: 4px; background: var(--stone); text-align: right; font-family: var(--mono); font-size: 12.5px; }
 
-  /* caveats */
-  .caveat { background: var(--surface); border: 1px solid var(--hair); border-left: 3px solid var(--sand); border-radius: 4px; padding: 22px 24px; }
-  .caveat + .caveat { margin-top: 14px; }
-  .caveat h4 { font-family: var(--body); font-size: 15px; font-weight: 600; margin: 0 0 9px; }
-  .caveat p { margin: 0 0 11px; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
-  .caveat p:last-child { margin-bottom: 0; }
-  .caveat strong { color: var(--ink); font-weight: 600; }
-  .caveat.hard { border-left-color: var(--oxblood); }
+  /* certificates */
+  .certs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .cert {
+    text-align: left; background: var(--surface); border: 1px solid var(--hair); border-radius: 6px;
+    padding: 16px 18px 16px 22px; cursor: pointer; position: relative; overflow: hidden;
+    transition: border-color .2s, transform .2s;
+  }
+  .cert::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--oxblood); }
+  .cert:hover { border-color: var(--oxblood); transform: translateY(-2px); }
+  .cert.new { animation: flash 1.2s ease-out; }
+  .cert .ben { font-family: var(--display); font-size: 18px; font-weight: 600; margin: 4px 0 2px; line-height: 1.25; }
+  .cert .why { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  .cert .figs { display: flex; gap: 18px; border-top: 1px solid var(--hair); padding-top: 10px; font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+  .cert .figs span { display: flex; flex-direction: column; }
+  .cert .figs em { font-style: normal; font-size: 9.5px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 
-  .prov { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.65; }
-  footer { margin-top: 70px; padding-top: 26px; border-top: 3px double var(--ink); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); }
-  footer a:hover { border-bottom-color: var(--ink); }
+  /* ------------------------------------------------------------ side */
+  .who { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .who strong { font-family: var(--display); font-size: 18px; font-weight: 600; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .form + .form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
+  .form h4 { margin: 0; font-size: 13px; font-weight: 600; }
+  .form .hint { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+  .field { display: grid; gap: 4px; min-width: 0; }
+  .field label { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  /* Controls size to their track, not to their longest option or default char width. */
+  .field input, .field select {
+    width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--hair); border-radius: 4px; background: var(--stone);
+  }
+  .field input:focus, .field select:focus { border-color: var(--ink); outline: none; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 14px; border-radius: 4px; border: 1px solid var(--ink);
+    background: var(--ink); color: var(--on-ink); font-weight: 600; font-size: 13px; cursor: pointer;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn.alt { background: var(--surface); color: var(--ink); border-color: var(--hair); }
+  .btn.alt:hover { border-color: var(--ink); opacity: 1; }
+  .btn.warn { background: var(--surface); color: var(--oxblood); border-color: var(--oxblood); }
+  .btn.sm { padding: 6px 10px; font-size: 12px; }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .seg-ctl { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; }
+  .seg-ctl label { text-align: center; padding: 7px 4px; font-size: 12.5px; font-weight: 500; cursor: pointer; border-right: 1px solid var(--hair); color: var(--muted); }
+  .seg-ctl label:last-child { border-right: none; }
+  .seg-ctl input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg-ctl input:checked + span { color: var(--ink); font-weight: 600; }
+  .seg-ctl label:has(input:checked) { background: var(--surface-2); color: var(--ink); }
+  .seg-ctl label:has(input:focus-visible) { outline: 2px solid var(--oxblood); outline-offset: -2px; }
+  .mode-fields [data-mode] { display: none; }
+  .mode-fields[data-active="retire"] [data-mode="retire"],
+  .mode-fields[data-active="list"] [data-mode="list"],
+  .mode-fields[data-active="transfer"] [data-mode="transfer"] { display: grid; gap: 10px; }
+  .holdings { display: grid; gap: 5px; margin-bottom: 4px; }
+  .holding { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 6px 9px; background: var(--stone); border-radius: 4px; }
+  .holding .num { font-weight: 600; }
+
+  .play { display: flex; align-items: center; justify-content: center; gap: 9px; }
+  .play svg { width: 12px; height: 12px; fill: currentColor; }
+  .checks { display: grid; gap: 7px; }
+  .check {
+    display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; text-align: left;
+    padding: 10px 12px; border: 1px solid var(--hair); border-radius: 4px; background: var(--stone); cursor: pointer;
+  }
+  .check:hover { border-color: var(--oxblood); }
+  .check b { font-weight: 600; font-size: 13px; display: block; }
+  .check small { font-size: 11.5px; color: var(--muted); }
+  .check code { font-family: var(--mono); font-size: 11px; color: var(--oxblood); white-space: nowrap; }
+
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { padding: 10px 0; border-top: 1px solid var(--hair); font-size: 12.5px; }
+  .log li:first-child { border-top: none; padding-top: 2px; }
+  .log li.fresh { animation: slidein .45s ease-out; }
+  @keyframes slidein { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .log .line1 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .log .fn { font-family: var(--mono); font-weight: 600; font-size: 12px; }
+  .log .t { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .log .by { color: var(--muted); font-size: 12px; }
+  .log .evt { font-family: var(--mono); font-size: 11px; color: var(--moss); margin-top: 3px; word-break: break-word; }
+  .log .err { font-family: var(--mono); font-size: 11px; color: var(--oxblood); margin-top: 3px; font-weight: 600; }
+  .log .why { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .log .tag { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--sand); margin-left: 6px; }
+  .log li.rejected { background: linear-gradient(90deg, var(--ox-soft), transparent 70%); margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+  details.history summary { cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--muted); padding: 10px 0 4px; border-top: 1px solid var(--hair); }
+  details.history .log li { opacity: .75; }
+
+  /* ------------------------------------------------------------ toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; z-index: 60; transform: translate(-50%, 16px);
+    width: min(480px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--hair);
+    border-left: 4px solid var(--moss); border-radius: 6px; box-shadow: var(--shadow);
+    padding: 12px 16px; opacity: 0; visibility: hidden;
+    transition: transform .3s ease, opacity .3s ease, visibility .3s;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+  .toast.bad { border-left-color: var(--oxblood); }
+  .toast b { display: block; font-size: 13.5px; }
+  .toast code { font-family: var(--mono); font-size: 11.5px; color: var(--oxblood); }
+  .toast p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  /* ------------------------------------------------------------ busy */
+  body.busy .app button:not(#playBtn), body.busy .app input, body.busy .app select,
+  body.busy .topbar select, body.busy #resetBtn { pointer-events: none; opacity: .55; }
+
+  /* ------------------------------------------------------------ certificate dialog */
+  dialog { border: none; padding: 0; background: transparent; max-width: min(660px, calc(100vw - 24px)); width: 100%; color: var(--ink); }
+  dialog::backdrop { background: rgba(20, 18, 16, .55); }
+  .doc {
+    background: var(--surface); border-radius: 6px; padding: 58px 40px 30px; position: relative;
+    box-shadow: inset 0 0 0 8px var(--surface), inset 0 0 0 9px var(--hair), var(--shadow);
+  }
+  @media (max-width: 560px) { .doc { padding: 54px 22px 24px; } }
+  .doc .close { position: absolute; top: 18px; right: 18px; }
+  .doc .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 3px double var(--hair); padding-bottom: 12px; }
+  .doc .head span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .doc .head strong { font-family: var(--mono); font-size: 13px; }
+  .doc .ben { font-family: var(--display); font-size: clamp(26px, 5vw, 34px); font-weight: 700; line-height: 1.1; margin: 22px 0 6px; text-wrap: balance; }
+  .doc .has { color: var(--muted); margin: 0; }
+  .doc .tonnes { font-family: var(--display); font-size: 42px; font-weight: 700; color: var(--oxblood); line-height: 1; margin: 10px 0 4px; }
+  .doc .tonnes small { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--ink); margin-left: 6px; }
+  .doc .reason { font-size: 15px; margin: 0 0 20px; }
+  .doc dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 20px; }
+  @media (max-width: 560px) { .doc dl { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .doc dt { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .doc dd { margin: 2px 0 0; font-size: 13px; font-weight: 500; }
+  .mini { position: relative; height: 22px; border-radius: 3px; overflow: hidden; background: var(--moss-soft); border: 1px solid var(--hair); }
+  .mini .ret { position: absolute; top: 0; bottom: 0; left: 0; background: var(--oxblood); opacity: .35; }
+  .mini .this { position: absolute; top: 0; bottom: 0; background: var(--oxblood); min-width: 2px; }
+  .mini-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 5px; }
+  .doc .foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12px; color: var(--muted); }
+  .doc .foot code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
 </style>
-<div class="wrap">
+</head>
+<body>
 
-<header class="masthead">
-  <p class="eyebrow">Soroban · Rust · Stellar · USDC</p>
-  <h1>Carbon Registry</h1>
-  <p class="standfirst">
-    Issuance, custody, trade, and permanent retirement of carbon credits, as a smart contract.
-    A credit is worth exactly as much as the registry's ability to guarantee that
-    <strong>the same tonne is never sold twice</strong> — so the integrity rules here are
-    structural, not advisory.
-  </p>
-  <div class="chips">
-    <span class="chip"><span class="dot"></span>30 tests passing</span>
-    <span class="chip">46.6 KB wasm</span>
-    <span class="chip">~1,700 lines Rust</span>
-    <a class="chip live" href="https://stellar.expert/explorer/testnet/contract/CB2DHGNKGK6TPL6WS6M222KXJGHLUBK22VADUB4THVDEITJC6OO2OKUA" target="_blank" rel="noopener"><span class="dot"></span>live on Stellar testnet ↗</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><strong>Carbon Registry</strong><small>SOROBAN · STELLAR · USDC</small></div>
   </div>
+  <a class="net" href="https://stellar.expert/explorer/testnet/contract/CB2DHGNKGK6TPL6WS6M222KXJGHLUBK22VADUB4THVDEITJC6OO2OKUA" target="_blank" rel="noopener">
+    <span class="dot"></span>Sandbox · mirrors testnet CB2D…OKUA ↗
+  </a>
+  <div class="actor">
+    <label for="actingAs">Acting as</label>
+    <select id="actingAs"></select>
+    <span class="wallet" id="wallet"></span>
+  </div>
+  <button class="btn alt sm" id="resetBtn" type="button">Reset</button>
 </header>
-
-<section>
-  <div class="sec-head"><span class="sec-num">01</span><h2>The ledger, as a number line</h2></div>
-  <p class="lede">
-    One serial number is one tonne of CO₂e. Serials are allocated from a counter that only ever
-    increases, so every batch takes a disjoint band and no tonne can exist twice. This is the whole
-    registry — 26,500 tonnes across 3 batches and 2 projects.
-  </p>
-
-  <div class="band-card">
-    <div class="band-scale"><span>serial 1</span><span>serial 26,500</span></div>
-    <div class="band" id="band">
-      <div class="seg" style="width:45.2830%" title="Batch 0 · serials 1–12,000">
-        <div class="seg-fill"></div>
-        <div class="seg-retired" style="width:22.5000%"></div>
-        <div class="seg-label"><b>Batch 0</b>Artibonite Mangrov<br>2024 · 12,000 t</div>
-      </div>
-      <div class="seg" style="width:30.1887%" title="Batch 1 · serials 12,001–20,000">
-        <div class="seg-fill"></div>
-        <div class="seg-retired" style="width:0.0000%"></div>
-        <div class="seg-label"><b>Batch 1</b>Artibonite Mangrov<br>2023 · 8,000 t</div>
-      </div>
-      <div class="seg" style="width:24.5283%" title="Batch 2 · serials 20,001–26,500">
-        <div class="seg-fill"></div>
-        <div class="seg-retired" style="width:12.3077%"></div>
-        <div class="seg-label"><b>Batch 2</b>Nord-Ouest Clean C<br>2024 · 6,500 t</div>
-      </div>
-      <div class="highlight-marker" id="marker"></div>
-    </div>
-    <div class="band-legend">
-      <span><i class="sw" style="background:var(--moss-soft);border:1px solid var(--hair)"></i>in circulation</span>
-      <span><i class="sw" style="background:var(--oxblood)"></i>permanently retired</span>
-      <span><i class="sw" style="background:var(--sand)"></i>selected certificate</span>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><span class="k">Issued</span><span class="v">26,500<small>t</small></span></div>
-      <div class="stat out"><span class="k">Outstanding</span><span class="v">23,000<small>t</small></span></div>
-      <div class="stat retired"><span class="k">Retired</span><span class="v">3,500<small>t</small></span></div>
-      <div class="stat"><span class="k">Next serial</span><span class="v">26,501</span></div>
-    </div>
-  </div>
-  <p class="prov">
-    Every figure here came out of the contract, not a mock-up. The test
-    <code>every_issued_tonne_is_either_held_or_retired</code> asserts
-    <code>issued == held + retired</code> after churn across two projects, four holders, transfers,
-    a sale and three retirements — which is why outstanding and retired sum to issued above.
-  </p>
-</section>
-
-<section>
-  <div class="sec-head"><span class="sec-num">02</span><h2>What a buyer actually walks away with</h2></div>
-  <p class="lede">
-    Not a token — a certificate. It names who the claim is for, what it offsets, and the exact band
-    of serials consumed. Click one to see its band located on the ledger above.
-  </p>
-  <div class="certs" id="certs">
-      <button class="cert" data-start="1" data-end="1200" aria-pressed="false">
-        <div class="cert-in">
-          <span class="cert-id">Retirement certificate #0</span>
-          <p class="cert-ben">Aurora Logistics S.A.</p>
-          <p class="cert-reason">FY2026 Scope 1 fleet emissions</p>
-          <div class="cert-figures">
-            <div><span class="k">Tonnes</span><span class="v">1,200</span></div>
-            <div><span class="k">Serials</span><span class="v">1–1,200</span></div>
-            <div><span class="k">Batch</span><span class="v">0</span></div>
-          </div>
-          <p class="cert-hint">Click to locate on the ledger above</p>
-        </div>
-      </button>
-      <button class="cert" data-start="1201" data-end="2700" aria-pressed="false">
-        <div class="cert-in">
-          <span class="cert-id">Retirement certificate #1</span>
-          <p class="cert-ben">Meridian Foods Ltd</p>
-          <p class="cert-reason">FY2026 Scope 2 electricity</p>
-          <div class="cert-figures">
-            <div><span class="k">Tonnes</span><span class="v">1,500</span></div>
-            <div><span class="k">Serials</span><span class="v">1,201–2,700</span></div>
-            <div><span class="k">Batch</span><span class="v">0</span></div>
-          </div>
-          <p class="cert-hint">Click to locate on the ledger above</p>
-        </div>
-      </button>
-      <button class="cert" data-start="20001" data-end="20800" aria-pressed="false">
-        <div class="cert-in">
-          <span class="cert-id">Retirement certificate #2</span>
-          <p class="cert-ben">Aurora Logistics S.A.</p>
-          <p class="cert-reason">FY2026 business travel</p>
-          <div class="cert-figures">
-            <div><span class="k">Tonnes</span><span class="v">800</span></div>
-            <div><span class="k">Serials</span><span class="v">20,001–20,800</span></div>
-            <div><span class="k">Batch</span><span class="v">2</span></div>
-          </div>
-          <p class="cert-hint">Click to locate on the ledger above</p>
-        </div>
-      </button>
-  </div>
-  <p class="prov">
-    Certificates 0 and 1 take adjacent bands from the same batch — 1–1,200 then 1,201–2,700 — because
-    retirement consumes serials from the front of the unretired range. Two buyers, two claims, zero
-    overlap, and no way for either band to be issued or retired again.
-  </p>
-</section>
-
-<section>
-  <div class="sec-head"><span class="sec-num">03</span><h2>Four rules the contract enforces</h2></div>
-  <p class="lede">
-    Each of these was exercised against the live testnet deployment. The codes on the right are the
-    real rejections the network returned, not test-suite assertions.
-  </p>
-  <div class="rule">
-    <div><h4>A developer cannot verify their own project</h4><p>Separation of duties is the difference between a registry and a rubber stamp. The check holds even when the developer holds full accreditation — the contract compares the two addresses and refuses.</p><p>The same conflict is closed in the market: a verifier cannot list credits from a project they attested, so they can't sign off generously and then sell into the supply they created.</p></div>
-    <div class="verdict"><span class="code">Error(Contract, #11)</span><span class="cap">self-verification</span></div>
-  </div>
-  <div class="rule">
-    <div><h4>Attestation sets a ceiling nothing can raise</h4><p>A verifier's attestation fixes the maximum tonnes a project can <em>ever</em> issue. No code path raises it — not the verifier's, not the registry operator's. Issuance across every vintage accumulates against the one number.</p><p>Re-verifying to smuggle in a larger figure is refused separately. On testnet, issuing 40,000 t against a 50,000 t ceiling with 12,000 t already out was rejected.</p></div>
-    <div class="verdict"><span class="code">Error(Contract, #15)</span><span class="cap">exceeds ceiling</span></div>
-  </div>
-  <div class="rule">
-    <div><h4>A verifier cannot trade what they attested</h4><p>Holding credits from a project you personally signed off is the textbook conflict of interest. The market path refuses the listing outright, even when the credits were transferred in legitimately.</p></div>
-    <div class="verdict"><span class="code">Error(Contract, #22)</span><span class="cap">verifier conflict</span></div>
-  </div>
-  <div class="rule">
-    <div><h4>Retirement is a one-way door</h4><p>Retiring moves tonnes out of circulation permanently and writes a certificate naming the beneficiary, the reason, and the exact serial band. Nothing transfers, sells, or un-retires them.</p><p>A second attempt doesn't hit a special guard — it fails on a holding that no longer exists, which is the stronger form of the guarantee.</p></div>
-    <div class="verdict"><span class="code">Error(Contract, #16)</span><span class="cap">already retired</span></div>
-  </div>
-</section>
-
-<section>
-  <div class="sec-head"><span class="sec-num">04</span><h2>Who holds what</h2></div>
-  <p class="lede">
-    Chain of custody across the registry: what remains in circulation, and what has been claimed and
-    burned.
-  </p>
-  <div class="tbl-scroll">
-    <table>
-      <thead><tr><th scope="col">Party</th><th scope="col">Batch</th><th scope="col">Tonnes</th></tr></thead>
-      <tbody>
-        <tr><td class="name">Developer A</td><td>Batch 0</td><td class="hold">8,800</td></tr>
-        <tr><td class="name">Developer A</td><td>Batch 1</td><td class="hold">8,000</td></tr>
-        <tr><td class="name">Developer B</td><td>Batch 2</td><td class="hold">4,500</td></tr>
-        <tr><td class="name">Broker</td><td>Batch 0</td><td class="hold">500</td></tr>
-        <tr><td class="name">Broker</td><td>Batch 2</td><td class="hold">1,200</td></tr>
-        <tr><td class="name">Aurora Logistics S.A.</td><td>Batch 0</td><td class="ret">1,200 retired</td></tr>
-        <tr><td class="name">Meridian Foods Ltd</td><td>Batch 0</td><td class="ret">1,500 retired</td></tr>
-        <tr><td class="name">Aurora Logistics S.A.</td><td>Batch 2</td><td class="ret">800 retired</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section>
-  <div class="sec-head"><span class="sec-num">05</span><h2>What this cannot do</h2></div>
-  <p class="lede">
-    A registry has to be trusted by people who did not build it, so the limits matter more than the
-    features.
-  </p>
-
-  <div class="caveat hard">
-    <h4>It enforces procedural integrity, not physical reality</h4>
-    <p>The contract can prove a specific accredited verifier attested, that issuance never breached
-    the ceiling, that a serial was allocated once, and that a retired tonne never moved again. All
-    checkable by a stranger reading the ledger.</p>
-    <p><strong>It cannot prove the trees exist.</strong> If a verifier attests to 50,000 tonnes that
-    never happened, the contract will faithfully issue 50,000 perfectly-serialised, fully-auditable,
-    worthless credits. This is the actual failure mode of voluntary carbon markets — the 2023
-    rainforest-offset investigations found over-credited baselines, not broken bookkeeping. Putting
-    a registry on-chain narrows the fraud surface to the attestation itself. It does not remove it.</p>
-  </div>
-
-  <div class="caveat">
-    <h4>Double-counting is prevented only inside this registry</h4>
-    <p>A project already issued credits in Verra or Gold Standard could register here and issue the
-    same tonnes again. Cross-registry reconciliation is the hard, genuinely unsolved part of this
-    problem, and it is not attempted here.</p>
-  </div>
-
-  <div class="caveat">
-    <h4>Non-permanence is not modelled</h4>
-    <p>A forest can burn. Real registries hold a buffer pool against reversal risk; retirement here
-    is permanent even when the sequestration turns out not to be.</p>
-  </div>
-
-  <div class="caveat">
-    <h4>Offers are quotes, not escrow — and are not audited</h4>
-    <p>A seller can dispose of listed credits and leave a stale offer. The buy path fails safely,
-    moving credits before payment so a stale offer rejects rather than taking money, but a busy
-    market wants real escrow. And 30 tests are not an audit.</p>
-  </div>
-</section>
-
-<footer>
-  <span>Built with Rust, Soroban SDK 27, and AI-assisted development.</span>
-  <span><a href="https://github.com/kpdade/carbon-registry" target="_blank" rel="noopener">Source and full design notes on GitHub ↗</a></span>
-</footer>
-
+<div class="notice">
+  Actions run against an in-browser model of the deployed contract — <strong>same checks, same order, same error codes</strong>.
+  Nothing is signed or sent to the network.
 </div>
 
+<div class="app">
+  <main>
+    <nav class="tabs" role="tablist" aria-label="Registry views">
+      <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-tab="projects" aria-selected="false">Projects<span class="count" id="cProjects">0</span></button>
+      <button class="tab" role="tab" data-tab="market" aria-selected="false">Market<span class="count" id="cMarket">0</span></button>
+      <button class="tab" role="tab" data-tab="certs" aria-selected="false">Retirements<span class="count" id="cCerts">0</span></button>
+    </nav>
+
+    <section class="panel" id="p-overview" role="tabpanel">
+      <div class="kpis">
+        <div class="kpi" id="kIssued"><span class="eyebrow">Issued</span><span class="v"></span></div>
+        <div class="kpi out" id="kOut"><span class="eyebrow">In circulation</span><span class="v"></span></div>
+        <div class="kpi ret" id="kRet"><span class="eyebrow">Retired</span><span class="v"></span></div>
+        <div class="kpi" id="kVol"><span class="eyebrow">Market volume</span><span class="v"></span></div>
+      </div>
+
+      <div class="card">
+        <h3>Serial ledger <span class="eyebrow" id="nextSerial"></span></h3>
+        <p class="sub">One serial is one tonne CO₂e. Every batch takes a band no other batch can ever hold; retirements consume each band from the front.</p>
+        <div class="ledger-scale"><span>serial 1</span><span id="ledgerEnd"></span></div>
+        <div class="ledger" id="ledger"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--moss-soft);box-shadow:inset 0 0 0 1px var(--hair)"></i>in circulation</span>
+          <span><i class="sw" style="background:var(--oxblood)"></i>permanently retired</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Deployed on Stellar testnet</h3>
+        <p class="sub">The same contract, run end to end with real transactions. The four rejections on the right are what the live network returned.</p>
+        <div class="live-grid">
+          <div style="display:grid;gap:12px">
+            <div><span class="eyebrow">Registry contract</span><br>
+              <a class="addr" href="https://stellar.expert/explorer/testnet/contract/CB2DHGNKGK6TPL6WS6M222KXJGHLUBK22VADUB4THVDEITJC6OO2OKUA" target="_blank" rel="noopener">CB2DHGNKGK6TPL6WS6M222KXJGHLUBK22VADUB4THVDEITJC6OO2OKUA ↗</a></div>
+            <div><span class="eyebrow">USDC asset contract</span><br>
+              <a class="addr" href="https://stellar.expert/explorer/testnet/contract/CDRHH52SW3DWZGIIQOQOVR6VUY55IVCJKKOAKCUXNTTC5LHGDBA2TL3K" target="_blank" rel="noopener">CDRHH52SW3DWZGIIQOQOVR6VUY55IVCJKKOAKCUXNTTC5LHGDBA2TL3K ↗</a></div>
+            <ul class="facts">
+              <li>Verified at a <b>50,000 t</b> ceiling; <b>12,000 t</b> issued, serials 1–12,000</li>
+              <li><b>3,200 t</b> sold for <b>44,800 USDC</b></li>
+              <li><b>2,000 t</b> retired for Aurora Logistics — certificate #0</li>
+            </ul>
+          </div>
+          <div>
+            <span class="eyebrow">Live rejections</span>
+            <div class="codes">
+              <div>Developer verifies own project <code>#11</code></div>
+              <div>Issue past the ceiling <code>#15</code></div>
+              <div>Verifier sells what they attested <code>#22</code></div>
+              <div>Retire the same tonnes twice <code>#16</code></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-projects" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Projects</h2>
+        <p>A project can issue nothing until an accredited verifier — never its own developer — attests to it.</p>
+      </div>
+      <div class="projects" id="projects"></div>
+    </section>
+
+    <section class="panel" id="p-market" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Market</h2>
+        <p id="marketSub"></p>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr>
+            <th>Offer</th><th>Project</th><th>Vintage</th><th>Seller</th>
+            <th class="r">Available</th><th class="r">Price / t</th><th class="r"></th>
+          </tr></thead>
+          <tbody id="offers"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="p-certs" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Retirements</h2>
+        <p>What a buyer actually walks away with. Open one to see the exact serials it consumed.</p>
+      </div>
+      <div class="certs" id="certs"></div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div class="card" id="actions"></div>
+
+    <div class="card">
+      <h3>See it end to end</h3>
+      <p class="sub">Register, verify, issue, list, buy and retire a new project — each step as the party who'd really do it.</p>
+      <button class="btn wide play" id="playBtn" type="button">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>Play the full lifecycle</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Try to break it</h3>
+      <p class="sub">Each of these is a real way carbon markets get gamed. The contract refuses all of them.</p>
+      <div class="checks">
+        <button class="check" type="button" data-check="self"><span><b>Developer verifies their own project</b><small>even with full accreditation</small></span><code>#11</code></button>
+        <button class="check" type="button" data-check="ceiling"><span><b>Issue one tonne past the ceiling</b><small>the attesting verifier, over the limit</small></span><code>#15</code></button>
+        <button class="check" type="button" data-check="conflict"><span><b>Verifier sells credits they attested</b><small>after legitimately receiving them</small></span><code>#22</code></button>
+        <button class="check" type="button" data-check="double"><span><b>Retire the same tonnes twice</b><small>re-claim an existing certificate</small></span><code>#16</code></button>
+        <button class="check" type="button" data-check="unfunded"><span><b>Buy without the USDC</b><small>credits move first — then roll back</small></span><code>revert</code></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Contract events <span class="eyebrow" id="logCount"></span></h3>
+      <ol class="log" id="log" aria-live="polite"></ol>
+      <details class="history">
+        <summary>Starting state — the seeded history</summary>
+        <ol class="log" id="history"></ol>
+      </details>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="assertive"></div>
+
+<dialog id="certDialog" aria-labelledby="docBen">
+  <div class="doc" id="doc"></div>
+</dialog>
 <script>
-  const TOTAL  = 26500;
-  const band   = document.getElementById('band');
-  const marker = document.getElementById('marker');
-  const certs  = [...document.querySelectorAll('.cert')];
-  let active = null;
+/* ==========================================================================
+   Contract model
+   A port of contracts/carbon-registry/src/lib.rs. Each entry point performs
+   the same checks in the same order and fails with the same error code, so a
+   rejection here is the rejection the deployed contract returns.
+   ========================================================================== */
 
-  function locate(btn) {
-    if (active === btn) {
-      active.classList.remove('active');
-      active.setAttribute('aria-pressed', 'false');
-      marker.classList.remove('on');
-      active = null;
-      return;
+const ERRORS = [null, 'AlreadyInitialized', 'NotInitialized', 'NotAdmin', 'NotAccredited',
+  'AlreadyAccredited', 'ProjectNotFound', 'BatchNotFound', 'OfferNotFound', 'RetirementNotFound',
+  'NotDeveloper', 'SelfVerification', 'AlreadyVerified', 'NotVerified', 'ProjectSuspended',
+  'ExceedsCeiling', 'InsufficientHolding', 'InsufficientOffer', 'InvalidAmount', 'InvalidVintage',
+  'NotSeller', 'OfferInactive', 'VerifierConflict'];
+
+const EXPLAIN = {
+  NotAccredited:       'Only an accredited verifier can do this — and only the verifier who attested a project may issue against it.',
+  AlreadyAccredited:   'That account is already accredited.',
+  SelfVerification:    'A developer can never attest to their own project, even while holding accreditation.',
+  AlreadyVerified:     'A project is verified exactly once. Re-verifying is how a larger ceiling would get smuggled in.',
+  NotVerified:         'Nothing can be issued until an accredited verifier attests to the project.',
+  ProjectSuspended:    'The registry operator suspended this project. Issuance is frozen; existing credits still move.',
+  ExceedsCeiling:      'That would breach the ceiling set at verification. No role can raise it.',
+  InsufficientHolding: 'That account doesn’t hold enough of this batch. Retired tonnes leave the balance for good.',
+  InsufficientOffer:   'The offer has fewer tonnes left than requested.',
+  InvalidAmount:       'Amounts and prices must be greater than zero.',
+  InvalidVintage:      'The vintage must be a year from 2000 to 2100.',
+  NotSeller:           'Only the account that listed an offer can cancel it.',
+  OfferInactive:       'This offer is closed — fully bought or cancelled.',
+  VerifierConflict:    'A verifier can’t sell credits from a project they attested.',
+};
+
+const FN = { accredit: 'accredit_verifier', revoke: 'revoke_verifier', register: 'register_project',
+  verify: 'verify_project', suspend: 'suspend_project', issue: 'issue', transfer: 'transfer',
+  list: 'list_for_sale', buy: 'buy', cancel: 'cancel_offer', retire: 'retire' };
+
+class Reject extends Error {
+  constructor(name) { super(name); this.errName = name; this.code = ERRORS.indexOf(name); }
+}
+class HostFail extends Error {
+  constructor(msg) { super(msg); this.host = true; }
+}
+const fail = name => { throw new Reject(name); };
+
+const IDS = {
+  op:     { name: 'Registry Operator',    role: 'Operator' },
+  ver:    { name: 'Terra Assurance',      role: 'Verifier' },
+  ver2:   { name: 'Northfield Audit',     role: 'Verifier' },
+  devA:   { name: 'Rio Verde Forestry',   role: 'Developer' },
+  devB:   { name: 'Kisumu Cookstove Co.', role: 'Developer' },
+  buyer:  { name: 'Aurora Logistics',     role: 'Buyer' },
+  buyer2: { name: 'Halden Glassworks',    role: 'Buyer' },
+};
+const nm = id => IDS[id] ? IDS[id].name : id;
+
+let S;           // contract state (rolled back on failure)
+let pending = []; // events emitted by the call in flight
+
+function blankState() {
+  return {
+    verifiers: {}, projects: [], batches: [], holdings: {}, offers: [], retirements: [],
+    nextSerial: 1, issued: 0, retired: 0, volume: 0,
+    usdc: { op: 0, ver: 0, ver2: 0, devA: 0, devB: 0, buyer: 250000, buyer2: 150000 },
+    clock: 1787195297,
+  };
+}
+
+const hk = (who, b) => who + '|' + b;
+const held = (who, b) => S.holdings[hk(who, b)] || 0;
+function setHeld(who, b, v) { if (v === 0) delete S.holdings[hk(who, b)]; else S.holdings[hk(who, b)] = v; }
+const getP = id => S.projects[id] || fail('ProjectNotFound');
+const getB = id => S.batches[id] || fail('BatchNotFound');
+const getO = id => S.offers[id] || fail('OfferNotFound');
+const emit = (name, data) => pending.push({ name, data });
+
+function requireAdmin(caller) {
+  // In the contract this is admin.require_auth(): a missing signature is a
+  // host auth failure, not a contract error code.
+  if (caller !== 'op') throw new HostFail('Auth failure — this call needs the registry operator’s signature.');
+}
+function moveCredits(from, to, b, amt) {
+  const h = held(from, b);
+  if (h < amt) fail('InsufficientHolding');
+  setHeld(from, b, h - amt);
+  setHeld(to, b, held(to, b) + amt);
+}
+
+const Contract = {
+  accredit(caller, v) {
+    requireAdmin(caller);
+    if (S.verifiers[v]) fail('AlreadyAccredited');
+    S.verifiers[v] = true;
+    emit('VerifierAccredited', { verifier: nm(v), accredited: true });
+  },
+  revoke(caller, v) {
+    requireAdmin(caller);
+    if (!S.verifiers[v]) fail('NotAccredited');
+    delete S.verifiers[v];
+    emit('VerifierAccredited', { verifier: nm(v), accredited: false });
+  },
+  register(dev, name, methodology, country) {
+    const id = S.projects.length;
+    S.projects.push({ id, developer: dev, name, methodology, country, status: 'Registered', verifier: null, ceiling: 0, issued: 0 });
+    emit('ProjectRegistered', { project_id: id, developer: nm(dev), name });
+    return id;
+  },
+  verify(v, pid, ceiling) {
+    if (!S.verifiers[v]) fail('NotAccredited');
+    if (!(ceiling > 0)) fail('InvalidAmount');
+    const p = getP(pid);
+    if (p.developer === v) fail('SelfVerification');
+    if (p.status !== 'Registered') fail('AlreadyVerified');
+    p.status = 'Verified'; p.verifier = v; p.ceiling = ceiling;
+    emit('ProjectVerified', { project_id: pid, verifier: nm(v), ceiling: t(ceiling) });
+  },
+  suspend(caller, pid) {
+    requireAdmin(caller);
+    const p = getP(pid);
+    p.status = 'Suspended';
+    emit('ProjectSuspended', { project_id: pid, issued_at_suspension: t(p.issued) });
+  },
+  issue(v, pid, vintage, amount) {
+    if (!(amount > 0)) fail('InvalidAmount');
+    if (!(vintage >= 2000 && vintage <= 2100)) fail('InvalidVintage');
+    if (!S.verifiers[v]) fail('NotAccredited');
+    const p = getP(pid);
+    if (p.status === 'Registered') fail('NotVerified');
+    if (p.status === 'Suspended') fail('ProjectSuspended');
+    if (p.verifier !== v) fail('NotAccredited');
+    if (p.issued + amount > p.ceiling) fail('ExceedsCeiling');
+    const start = S.nextSerial;
+    S.nextSerial += amount;
+    const id = S.batches.length;
+    S.batches.push({ id, projectId: pid, vintage, amount, serialStart: start, serialEnd: start + amount - 1, retired: 0 });
+    p.issued += amount;
+    setHeld(p.developer, id, held(p.developer, id) + amount);
+    S.issued += amount;
+    emit('Issued', { batch_id: id, project_id: pid, vintage, amount: t(amount), serials: `${t(start)}–${t(start + amount - 1)}` });
+    return id;
+  },
+  transfer(from, to, b, amt) {
+    if (!(amt > 0)) fail('InvalidAmount');
+    getB(b);
+    moveCredits(from, to, b, amt);
+    emit('Transferred', { batch_id: b, from: nm(from), to: nm(to), amount: t(amt) });
+  },
+  list(seller, b, amt, price) {
+    if (!(amt > 0) || !(price > 0)) fail('InvalidAmount');
+    const bt = getB(b);
+    if (held(seller, b) < amt) fail('InsufficientHolding');
+    const p = getP(bt.projectId);
+    if (p.verifier === seller) fail('VerifierConflict');
+    const id = S.offers.length;
+    S.offers.push({ id, seller, batchId: b, remaining: amt, price, active: true });
+    emit('Listed', { offer_id: id, batch_id: b, amount: t(amt), price_per_tonne: usd(price) });
+    return id;
+  },
+  buy(buyer, oid, amt) {
+    if (!(amt > 0)) fail('InvalidAmount');
+    const o = getO(oid);
+    if (!o.active) fail('OfferInactive');
+    if (o.remaining < amt) fail('InsufficientOffer');
+    // Credits move before payment, exactly as in the contract.
+    moveCredits(o.seller, buyer, o.batchId, amt);
+    const cost = amt * o.price;
+    if (S.usdc[buyer] < cost) {
+      throw new HostFail(`USDC transfer failed: ${nm(buyer)} holds ${usd(S.usdc[buyer])}, needs ${usd(cost)}. The whole transaction reverted — the ${t(amt)} t that had already moved went back to the seller.`);
     }
-    certs.forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
-    btn.classList.add('active');
-    btn.setAttribute('aria-pressed', 'true');
-    active = btn;
+    S.usdc[buyer] -= cost;
+    S.usdc[o.seller] += cost;
+    S.volume += cost;
+    o.remaining -= amt;
+    if (o.remaining === 0) o.active = false;
+    emit('Sold', { offer_id: oid, buyer: nm(buyer), amount: t(amt), paid: usd(cost) });
+  },
+  cancel(seller, oid) {
+    const o = getO(oid);
+    if (o.seller !== seller) fail('NotSeller');
+    o.active = false;
+  },
+  retire(holder, b, amt, beneficiary, reason) {
+    if (!(amt > 0)) fail('InvalidAmount');
+    const bt = getB(b);
+    const h = held(holder, b);
+    if (h < amt) fail('InsufficientHolding');
+    const start = bt.serialStart + bt.retired;
+    setHeld(holder, b, h - amt);
+    bt.retired += amt;
+    S.retired += amt;
+    const id = S.retirements.length;
+    S.retirements.push({ id, batchId: b, retiredBy: holder, beneficiary, reason, amount: amt,
+      serialStart: start, serialEnd: start + amt - 1, retiredAt: S.clock });
+    emit('Retired', { retirement_id: id, batch_id: b, beneficiary, amount: t(amt), serials: `${t(start)}–${t(start + amt - 1)}` });
+    return id;
+  },
+};
 
-    const start = Number(btn.dataset.start), end = Number(btn.dataset.end);
-    // Serials are 1-indexed and inclusive, so the band covers end - start + 1 tonnes.
-    marker.style.left  = ((start - 1) / TOTAL * 100) + '%';
-    marker.style.width = ((end - start + 1) / TOTAL * 100) + '%';
-    marker.classList.add('on');
+/* One invocation = one transaction: snapshot, run, and restore on any failure. */
+const LOG = [];
+const HISTORY = [];
+let seeding = false;
+
+function invoke(caller, fn, args, { tag = null, label = '' } = {}) {
+  const snapshot = JSON.stringify(S);
+  pending = [];
+  S.clock += 47;
+  const entry = { caller, fn, label, tag, t: S.clock, fresh: true };
+  try {
+    entry.ret = Contract[fn](caller, ...args);
+    entry.ok = true;
+    entry.events = pending;
+  } catch (e) {
+    if (!(e instanceof Reject) && !(e instanceof HostFail)) throw e;
+    S = JSON.parse(snapshot);
+    entry.ok = false;
+    entry.err = e;
+  }
+  (seeding ? HISTORY : LOG).unshift(entry);
+  return entry;
+}
+
+/* ==========================================================================
+   Formatting
+   ========================================================================== */
+
+const t = v => Number(v).toLocaleString('en-US');
+const usd = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USDC';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clockStr = s => new Date(s * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const dateStr = s => new Date(s * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const COUNTRIES = { BR: 'Brazil', KE: 'Kenya', ID: 'Indonesia', MX: 'Mexico', CO: 'Colombia', IN: 'India', PE: 'Peru' };
+const country = c => COUNTRIES[c] ? `${COUNTRIES[c]} (${c})` : c;
+const METHODOLOGIES = [
+  'VM0047 Afforestation, Reforestation & Revegetation',
+  'VM0033 Tidal Wetland & Seagrass Restoration',
+  'VM0042 Improved Agricultural Land Management',
+  'AMS-II.G Efficient Cookstoves',
+  'ACM0002 Grid-Connected Renewable Power',
+];
+
+/* ==========================================================================
+   Seed — mirrors the testnet run, then a second project and a second buyer
+   ========================================================================== */
+
+function seed() {
+  S = blankState();
+  LOG.length = 0; HISTORY.length = 0;
+  seeding = true;
+  invoke('op', 'accredit', ['ver']);
+  invoke('devA', 'register', ['Rio Verde Reforestation', METHODOLOGIES[0], 'BR']);
+  invoke('ver', 'verify', [0, 50000]);
+  invoke('ver', 'issue', [0, 2024, 12000]);
+  invoke('ver', 'issue', [0, 2023, 8000]);
+  invoke('devB', 'register', ['Kisumu Clean Cookstoves', METHODOLOGIES[3], 'KE']);
+  invoke('ver', 'verify', [1, 15000]);
+  invoke('ver', 'issue', [1, 2024, 6500]);
+  invoke('devA', 'list', [0, 5000, 14]);
+  invoke('buyer', 'buy', [0, 3200]);
+  invoke('devB', 'list', [2, 4000, 9]);
+  invoke('buyer2', 'buy', [1, 2000]);
+  invoke('buyer', 'retire', [0, 2000, 'Aurora Logistics S.A.', 'FY2026 Scope 1 fleet emissions']);
+  invoke('buyer2', 'retire', [2, 800, 'Halden Glassworks AS', 'FY2026 Scope 2 electricity']);
+  invoke('devA', 'register', ['Serra do Mar Restoration', METHODOLOGIES[0], 'BR']);
+  seeding = false;
+  HISTORY.forEach(e => { e.fresh = false; });
+}
+
+/* ==========================================================================
+   Rendering
+   ========================================================================== */
+
+let actor = 'buyer';
+let tab = 'overview';
+let marks = { batch: null, project: null, cert: null };
+
+const $ = sel => document.querySelector(sel);
+
+function render() {
+  renderActorBar();
+  renderOverview();
+  renderProjects();
+  renderMarket();
+  renderCerts();
+  renderActions();
+  renderLog();
+  marks = { batch: null, project: null, cert: null };
+}
+
+function renderActorBar() {
+  const sel = $('#actingAs');
+  const groups = ['Operator', 'Verifier', 'Developer', 'Buyer'];
+  sel.innerHTML = groups.map(g => `<optgroup label="${g}s">${
+    Object.entries(IDS).filter(([, v]) => v.role === g)
+      .map(([k, v]) => `<option value="${k}"${k === actor ? ' selected' : ''}>${esc(v.name)}</option>`).join('')
+  }</optgroup>`).join('');
+  $('#wallet').innerHTML = `<b>${usd(S.usdc[actor])}</b>`;
+}
+
+function renderOverview() {
+  const kpi = (id, html) => { $(id + ' .v').innerHTML = html; };
+  kpi('#kIssued', `${t(S.issued)}<small>t</small>`);
+  kpi('#kOut', `${t(S.issued - S.retired)}<small>t</small>`);
+  kpi('#kRet', `${t(S.retired)}<small>t</small>`);
+  kpi('#kVol', `${t(Math.round(S.volume))}<small>USDC</small>`);
+
+  const total = Math.max(1, S.nextSerial - 1);
+  $('#ledgerEnd').textContent = `serial ${t(total)}`;
+  $('#nextSerial').textContent = `next serial ${t(S.nextSerial)}`;
+  $('#ledger').innerHTML = S.batches.map(b => {
+    const p = S.projects[b.projectId];
+    const share = b.amount / total;
+    const tip = `Batch ${b.id} · ${p.name} · ${b.vintage} · serials ${t(b.serialStart)}–${t(b.serialEnd)} · ${t(b.retired)} t retired`;
+    const label = share > 0.1 ? `<span><b>Batch ${b.id} · ${b.vintage}</b><br>${esc(p.name)}</span>` : share > 0.045 ? `<span><b>B${b.id}</b></span>` : '';
+    return `<div class="seg${marks.batch === b.id ? ' new' : ''}" style="flex-grow:${b.amount}" title="${esc(tip)}">
+      <div class="fill"></div><div class="ret" style="width:${(b.retired / b.amount * 100).toFixed(3)}%"></div>
+      <div class="lbl">${label}</div></div>`;
+  }).join('') || '<div class="lbl" style="padding:0 12px;display:flex;align-items:center;color:var(--muted)">No credits issued yet</div>';
+}
+
+function renderProjects() {
+  $('#cProjects').textContent = S.projects.length;
+  $('#projects').innerHTML = S.projects.slice().reverse().map(p => {
+    const batches = S.batches.filter(b => b.projectId === p.id);
+    const pct = p.ceiling ? Math.min(100, p.issued / p.ceiling * 100) : 0;
+    const meter = p.status === 'Registered'
+      ? `<p class="meta" style="margin:0">Awaiting an accredited verifier. Nothing can be issued yet.</p>`
+      : `<div><div class="meter-row"><span>Issued against ceiling</span><span><b>${t(p.issued)}</b> / ${t(p.ceiling)} t</span></div>
+         <div class="meter${pct >= 100 ? ' full' : ''}"><i style="width:${pct}%"></i></div></div>`;
+    return `<article class="proj${marks.project === p.id ? ' new' : ''}">
+      <div class="proj-top">
+        <div><h4>${esc(p.name)}</h4><div class="meta">${esc(p.methodology)}</div></div>
+        <span class="pill ${p.status}">${p.status}</span>
+      </div>
+      <dl class="kv">
+        <dt>Developer</dt><dd>${esc(nm(p.developer))}</dd>
+        <dt>Verifier</dt><dd>${p.verifier ? esc(nm(p.verifier)) : '<span style="color:var(--muted)">—</span>'}</dd>
+        <dt>Country</dt><dd>${esc(country(p.country))}</dd>
+      </dl>
+      ${meter}
+      ${batches.length ? `<div class="batches">${batches.map(b => `
+        <div class="batch"><span>B${b.id} · ${b.vintage}</span>
+          <span class="serials">${t(b.serialStart)}–${t(b.serialEnd)}</span>
+          <span>${b.retired ? `<span class="r">${t(b.retired)}</span> / ` : ''}${t(b.amount)} t</span></div>`).join('')}</div>` : ''}
+    </article>`;
+  }).join('') || '<div class="empty">No projects registered.</div>';
+}
+
+function renderMarket() {
+  const open = S.offers.filter(o => o.active);
+  $('#cMarket').textContent = open.length;
+  $('#marketSub').innerHTML = `Buying as <b>${esc(nm(actor))}</b> with ${usd(S.usdc[actor])}. Credits move before payment, so a seller who no longer holds them fails before you pay.`;
+  const rows = S.offers.slice().reverse().map(o => {
+    const b = S.batches[o.batchId], p = S.projects[b.projectId];
+    let action;
+    if (!o.active) action = `<span class="pill Registered">${o.remaining === 0 ? 'Sold out' : 'Cancelled'}</span>`;
+    else if (o.seller === actor) action = `<button class="btn warn sm" data-cancel="${o.id}" type="button">Cancel</button>`;
+    else action = `<div class="buy"><input type="number" min="1" max="${o.remaining}" value="${Math.min(o.remaining, 500)}" id="qty${o.id}" aria-label="Tonnes to buy from offer ${o.id}">
+      <button class="btn sm" data-buy="${o.id}" type="button">Buy</button></div>`;
+    return `<tr class="${o.active ? '' : 'closed'}">
+      <td class="num">#${o.id}</td><td>${esc(p.name)}</td><td class="num">${b.vintage}</td><td>${esc(nm(o.seller))}</td>
+      <td class="r num">${t(o.remaining)} t</td><td class="r num">${usd(o.price)}</td><td class="r">${action}</td></tr>`;
+  }).join('');
+  $('#offers').innerHTML = rows || `<tr><td colspan="7"><div class="empty" style="border:none">No offers yet.</div></td></tr>`;
+}
+
+function renderCerts() {
+  $('#cCerts').textContent = S.retirements.length;
+  $('#certs').innerHTML = S.retirements.slice().reverse().map(r => {
+    const b = S.batches[r.batchId], p = S.projects[b.projectId];
+    return `<button class="cert${marks.cert === r.id ? ' new' : ''}" type="button" data-cert="${r.id}">
+      <span class="eyebrow">Certificate #${r.id} · ${esc(p.name)}</span>
+      <p class="ben">${esc(r.beneficiary)}</p>
+      <p class="why">${esc(r.reason)}</p>
+      <div class="figs"><span><em>Tonnes</em>${t(r.amount)}</span><span><em>Serials</em>${t(r.serialStart)}–${t(r.serialEnd)}</span><span><em>Vintage</em>${b.vintage}</span></div>
+    </button>`;
+  }).join('') || '<div class="empty">Nothing retired yet.</div>';
+}
+
+/* ------------------------------------------------------------ actions panel */
+
+function projectOptions(filter, emptyText) {
+  const list = S.projects.filter(filter);
+  if (!list.length) return `<option value="">${emptyText}</option>`;
+  return list.map(p => `<option value="${p.id}">#${p.id} · ${esc(p.name)}${p.ceiling ? ` (${t(p.ceiling - p.issued)} t headroom)` : ''}</option>`).join('');
+}
+
+function renderActions() {
+  const me = IDS[actor];
+  const accredited = !!S.verifiers[actor];
+  let html = `<div class="who"><strong>${esc(me.name)}</strong><span class="pill role">${me.role}</span>
+    ${me.role === 'Verifier' || accredited ? `<span class="pill ${accredited ? 'ok' : 'no'}">${accredited ? 'Accredited' : 'Not accredited'}</span>` : ''}</div>`;
+
+  if (actor === 'op') {
+    const others = Object.entries(IDS).filter(([k]) => k !== 'op');
+    html += `<form class="form" data-form="accredit">
+      <h4>Verifier accreditation</h4>
+      <div class="field"><label for="fAcc">Account</label><select id="fAcc">${others.map(([k, v]) =>
+        `<option value="${k}">${esc(v.name)} — ${S.verifiers[k] ? 'accredited' : v.role.toLowerCase()}</option>`).join('')}</select></div>
+      <div class="btns"><button class="btn" data-do="accredit" type="button">Accredit</button><button class="btn alt" data-do="revoke" type="button">Revoke</button></div>
+    </form>
+    <form class="form" data-form="suspend">
+      <h4>Suspend a project</h4>
+      <p class="hint">Freezes issuance. Credits already attested stay valid and keep moving.</p>
+      <div class="field"><label for="fSus">Project</label><select id="fSus">${projectOptions(p => p.status !== 'Suspended', 'No active projects')}</select></div>
+      <div class="btns"><button class="btn warn" data-do="suspend" type="button">Suspend</button></div>
+    </form>
+    <div class="form"><h4>Holdings</h4><p class="hint">The operator holds nothing and has no code path to anyone else’s credits.</p></div>`;
   }
 
-  certs.forEach(btn => btn.addEventListener('click', () => locate(btn)));
+  if (me.role === 'Verifier' || accredited) {
+    html += `<form class="form" data-form="verify">
+      <h4>Attest to a project</h4>
+      <p class="hint">Sets a lifetime issuance ceiling that nothing can raise.${accredited ? '' : ' You aren’t accredited — the contract will refuse.'}</p>
+      <div class="field"><label for="fVerP">Project awaiting verification</label><select id="fVerP">${projectOptions(p => p.status === 'Registered', 'None awaiting verification')}</select></div>
+      <div class="field"><label for="fVerC">Ceiling (tonnes CO₂e)</label><input id="fVerC" type="number" min="1" value="30000"></div>
+      <div class="btns"><button class="btn" data-do="verify" type="button">Verify</button></div>
+    </form>
+    <form class="form" data-form="issue">
+      <h4>Issue a batch</h4>
+      <p class="hint">Only the verifier who attested a project can issue against it.</p>
+      <div class="field"><label for="fIssP">Project</label><select id="fIssP">${projectOptions(p => p.status !== 'Registered', 'No verified projects')}</select></div>
+      <div class="row">
+        <div class="field"><label for="fIssV">Vintage</label><input id="fIssV" type="number" value="2025"></div>
+        <div class="field"><label for="fIssA">Tonnes</label><input id="fIssA" type="number" min="1" value="5000"></div>
+      </div>
+      <div class="btns"><button class="btn" data-do="issue" type="button">Issue</button></div>
+    </form>`;
+  }
+
+  if (me.role === 'Developer') {
+    html += `<form class="form" data-form="register">
+      <h4>Register a project</h4>
+      <p class="hint">Confers nothing until an independent verifier attests.</p>
+      <div class="field"><label for="fRegN">Name</label><input id="fRegN" value="${actor === 'devA' ? 'Atlantic Forest Corridor' : 'Rift Valley Solar Mini-grids'}"></div>
+      <div class="field"><label for="fRegM">Methodology</label><select id="fRegM">${METHODOLOGIES.map((m, i) =>
+        `<option${(actor === 'devB' ? i === 4 : i === 0) ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+      <div class="field"><label for="fRegC">Country</label><select id="fRegC">${Object.entries(COUNTRIES).map(([k, v]) =>
+        `<option value="${k}"${(actor === 'devB' ? k === 'KE' : k === 'BR') ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="btns"><button class="btn" data-do="register" type="button">Register</button></div>
+    </form>`;
+  }
+
+  if (actor !== 'op') {
+    const mine = S.batches.filter(b => held(actor, b.id) > 0);
+    const others = Object.entries(IDS).filter(([k]) => k !== actor && k !== 'op');
+    html += `<form class="form" data-form="hold">
+      <h4>Your credits</h4>
+      ${mine.length ? `<div class="holdings">${mine.map(b => `<div class="holding"><span>B${b.id} · ${esc(S.projects[b.projectId].name)} · ${b.vintage}</span><span class="num">${t(held(actor, b.id))} t</span></div>`).join('')}</div>` :
+        `<p class="hint">You hold no credits. Buy some in the Market tab${me.role === 'Developer' ? ', or get a project verified and issued' : ''}.</p>`}
+      ${mine.length ? `
+      <div class="seg-ctl" role="radiogroup" aria-label="What to do with credits">
+        <label><input type="radio" name="hmode" value="retire" checked><span>Retire</span></label>
+        <label><input type="radio" name="hmode" value="list"><span>Sell</span></label>
+        <label><input type="radio" name="hmode" value="transfer"><span>Transfer</span></label>
+      </div>
+      <div class="row">
+        <div class="field"><label for="fHB">Batch</label><select id="fHB">${mine.map(b => `<option value="${b.id}">B${b.id} · ${b.vintage}</option>`).join('')}</select></div>
+        <div class="field"><label for="fHA">Tonnes</label><input id="fHA" type="number" min="1" value="${Math.min(500, held(actor, mine[0].id))}"></div>
+      </div>
+      <div class="mode-fields" id="modeFields" data-active="retire">
+        <div data-mode="retire">
+          <div class="field"><label for="fRB">On behalf of</label><input id="fRB" value="${esc(me.name)}"></div>
+          <div class="field"><label for="fRR">Claim</label><input id="fRR" value="FY2026 Scope 3 business travel"></div>
+        </div>
+        <div data-mode="list"><div class="field"><label for="fLP">Price per tonne (USDC)</label><input id="fLP" type="number" min="1" step="0.5" value="15"></div></div>
+        <div data-mode="transfer"><div class="field"><label for="fTT">Recipient</label><select id="fTT">${others.map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('')}</select></div></div>
+      </div>
+      <div class="btns"><button class="btn" data-do="hold" id="holdBtn" type="button">Retire permanently</button></div>` : ''}
+    </form>`;
+  }
+
+  $('#actions').innerHTML = html;
+}
+
+function renderLog() {
+  const entry = e => {
+    const who = `<span class="by">${esc(nm(e.caller))}</span>`;
+    const tag = e.tag ? `<span class="tag">${e.tag}</span>` : '';
+    let body;
+    if (e.ok) {
+      body = (e.events || []).map(ev => `<div class="evt">${ev.name} { ${Object.entries(ev.data).map(([k, v]) => `${k}: ${esc(v)}`).join(', ')} }</div>`).join('')
+        || `<div class="evt" style="color:var(--muted)">ok · no event</div>`;
+    } else if (e.err.host) {
+      body = `<div class="err">HostError · transaction reverted</div><div class="why">${esc(e.err.message)}</div>`;
+    } else {
+      body = `<div class="err">Error(Contract, #${e.err.code}) ${e.err.errName}</div><div class="why">${esc(EXPLAIN[e.err.errName] || '')}</div>`;
+    }
+    const label = e.label ? `<div class="by">${esc(e.label)}</div>` : '';
+    return `<li class="${e.ok ? '' : 'rejected'}${e.fresh ? ' fresh' : ''}">
+      <div class="line1"><span><span class="fn">${FN[e.fn]}</span>${tag}</span><span class="t">${clockStr(e.t)}</span></div>
+      <div>${who}</div>${label}${body}</li>`;
+  };
+  $('#log').innerHTML = LOG.length ? LOG.map(entry).join('') : `<li><span class="by">Nothing yet. Act as any party, or try to break it.</span></li>`;
+  $('#history').innerHTML = HISTORY.map(entry).join('');
+  $('#logCount').textContent = LOG.length ? `${LOG.length} call${LOG.length === 1 ? '' : 's'}` : '';
+  LOG.forEach(e => { e.fresh = false; });
+}
+
+/* ==========================================================================
+   Feedback
+   ========================================================================== */
+
+let toastTimer;
+function toast(entry, okTitle) {
+  const el = $('#toast');
+  if (entry.ok) {
+    el.className = 'toast show';
+    el.innerHTML = `<b>${esc(okTitle || FN[entry.fn] + ' succeeded')}</b>${entry.events && entry.events[0] ? `<p>${entry.events[0].name} event emitted.</p>` : ''}`;
+  } else if (entry.err.host) {
+    el.className = 'toast show bad';
+    el.innerHTML = `<b>Transaction reverted</b><p>${esc(entry.err.message)}</p>`;
+  } else {
+    el.className = 'toast show bad';
+    el.innerHTML = `<b>Rejected by the contract <code>Error(Contract, #${entry.err.code})</code></b><p><strong>${entry.err.errName}.</strong> ${esc(EXPLAIN[entry.err.errName] || '')}</p>`;
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 5200);
+}
+
+function flashKpis() {
+  ['#kIssued', '#kOut', '#kRet', '#kVol'].forEach(id => {
+    const el = $(id); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+}
+
+function setTab(name) {
+  tab = name;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== 'p-' + name; });
+}
+
+/* Run one user action and reflect it everywhere. */
+function act(caller, fn, args, opts = {}) {
+  const e = invoke(caller, fn, args, opts);
+  if (e.ok) {
+    if (fn === 'issue') marks.batch = e.ret;
+    if (fn === 'register' || fn === 'verify' || fn === 'suspend') marks.project = fn === 'register' ? e.ret : args[0];
+    if (fn === 'retire') marks.cert = e.ret;
+  }
+  render();
+  if (e.ok && ['issue', 'buy', 'retire'].includes(fn)) flashKpis();
+  if (!opts.silent) toast(e, opts.okTitle);
+  return e;
+}
+
+/* ==========================================================================
+   Wiring
+   ========================================================================== */
+
+const num = id => Number($(id).value);
+const val = id => $(id).value.trim();
+
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab);
+});
+$('#actingAs').addEventListener('change', e => { actor = e.target.value; render(); });
+$('#resetBtn').addEventListener('click', () => {
+  seed(); actor = 'buyer'; render(); setTab('overview');
+  $('#playBtn span').textContent = 'Play the full lifecycle';
+  toast({ ok: true }, 'Sandbox reset to the starting state');
+});
+
+$('#actions').addEventListener('change', e => {
+  if (e.target.name === 'hmode') {
+    $('#modeFields').dataset.active = e.target.value;
+    $('#holdBtn').textContent = { retire: 'Retire permanently', list: 'List for sale', transfer: 'Transfer' }[e.target.value];
+  }
+});
+
+$('#actions').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const d = b.dataset.do;
+  if (d === 'accredit' || d === 'revoke') act(actor, d, [val('#fAcc')], { label: `${d === 'accredit' ? 'Accredit' : 'Revoke'} ${nm(val('#fAcc'))}` });
+  if (d === 'suspend') { if (val('#fSus') === '') return; act(actor, 'suspend', [num('#fSus')]); }
+  if (d === 'verify') {
+    if (val('#fVerP') === '') return;
+    const r = act(actor, 'verify', [num('#fVerP'), num('#fVerC')], { label: `Ceiling ${t(num('#fVerC'))} t`, okTitle: 'Project verified' });
+    if (r.ok) setTab('projects');
+  }
+  if (d === 'issue') {
+    if (val('#fIssP') === '') return;
+    const r = act(actor, 'issue', [num('#fIssP'), num('#fIssV'), num('#fIssA')], { label: `${t(num('#fIssA'))} t · vintage ${num('#fIssV')}`, okTitle: `Issued ${t(num('#fIssA'))} t` });
+    if (r.ok) setTab('overview');
+  }
+  if (d === 'register') {
+    const r = act(actor, 'register', [val('#fRegN') || 'Untitled project', val('#fRegM'), val('#fRegC')], { okTitle: 'Project registered' });
+    if (r.ok) setTab('projects');
+  }
+  if (d === 'hold') {
+    const mode = $('#modeFields').dataset.active, batch = num('#fHB'), amt = num('#fHA');
+    if (mode === 'retire') {
+      const r = act(actor, 'retire', [batch, amt, val('#fRB') || nm(actor), val('#fRR') || 'Unspecified claim'], { label: `${t(amt)} t from B${batch}`, okTitle: `Retired ${t(amt)} t — certificate issued` });
+      if (r.ok) { setTab('certs'); openCert(r.ret); }
+    }
+    if (mode === 'list') {
+      const r = act(actor, 'list', [batch, amt, num('#fLP')], { label: `${t(amt)} t at ${usd(num('#fLP'))}`, okTitle: `Listed ${t(amt)} t` });
+      if (r.ok) setTab('market');
+    }
+    if (mode === 'transfer') act(actor, 'transfer', [val('#fTT'), batch, amt], { label: `${t(amt)} t to ${nm(val('#fTT'))}`, okTitle: `Sent ${t(amt)} t to ${nm(val('#fTT'))}` });
+  }
+});
+
+$('#offers').addEventListener('click', e => {
+  const buy = e.target.closest('[data-buy]');
+  if (buy) {
+    const id = Number(buy.dataset.buy), qty = Number($('#qty' + id).value);
+    act(actor, 'buy', [id, qty], { label: `${t(qty)} t from offer #${id}`, okTitle: `Bought ${t(qty)} t` });
+  }
+  const cancel = e.target.closest('[data-cancel]');
+  if (cancel) act(actor, 'cancel', [Number(cancel.dataset.cancel)], { okTitle: 'Offer cancelled' });
+});
+
+$('#certs').addEventListener('click', e => {
+  const c = e.target.closest('[data-cert]'); if (c) openCert(Number(c.dataset.cert));
+});
+
+/* ------------------------------------------------------------ certificate */
+
+function openCert(id) {
+  const r = S.retirements[id], b = S.batches[r.batchId], p = S.projects[b.projectId];
+  const left = (r.serialStart - b.serialStart) / b.amount * 100;
+  const width = r.amount / b.amount * 100;
+  $('#doc').innerHTML = `
+    <button class="btn alt sm close" type="button" id="closeCert" aria-label="Close certificate">Close</button>
+    <div class="head"><span>Certificate of retirement</span><strong>No. ${String(r.id).padStart(5, '0')}</strong></div>
+    <p class="ben" id="docBen">${esc(r.beneficiary)}</p>
+    <p class="has">has permanently retired</p>
+    <p class="tonnes">${t(r.amount)}<small>tonnes CO₂e</small></p>
+    <p class="reason">against <b>${esc(r.reason)}</b></p>
+    <dl>
+      <div><dt>Project</dt><dd>${esc(p.name)}</dd></div>
+      <div><dt>Methodology</dt><dd>${esc(p.methodology.split(' ')[0])}</dd></div>
+      <div><dt>Country</dt><dd>${esc(COUNTRIES[p.country] || p.country)}</dd></div>
+      <div><dt>Vintage</dt><dd>${b.vintage}</dd></div>
+      <div><dt>Verified by</dt><dd>${esc(nm(p.verifier))}</dd></div>
+      <div><dt>Retired by</dt><dd>${esc(nm(r.retiredBy))}</dd></div>
+      <div><dt>Serials</dt><dd class="num">${t(r.serialStart)}–${t(r.serialEnd)}</dd></div>
+      <div><dt>Batch</dt><dd class="num">B${b.id}</dd></div>
+      <div><dt>Date</dt><dd>${dateStr(r.retiredAt)}</dd></div>
+    </dl>
+    <span class="eyebrow">Where these tonnes sit in batch B${b.id}</span>
+    <div class="mini" style="margin-top:6px">
+      <div class="ret" style="width:${(b.retired / b.amount * 100).toFixed(3)}%"></div>
+      <div class="this" style="left:${left.toFixed(3)}%;width:${width.toFixed(3)}%"></div>
+    </div>
+    <div class="mini-scale"><span>${t(b.serialStart)}</span><span>${t(b.serialEnd)}</span></div>
+    <p class="foot">Readable by anyone: <code>get_retirement(${r.id})</code>. These serials can never be issued, sold, or retired again.</p>`;
+  const dlg = $('#certDialog');
+  if (!dlg.open) dlg.showModal();
+  $('#closeCert').addEventListener('click', () => dlg.close());
+}
+$('#certDialog').addEventListener('click', e => { if (e.target.id === 'certDialog') e.target.close(); });
+
+/* ------------------------------------------------------------ break-it checks */
+
+const CHECKS = {
+  self() {
+    // The developer needs accreditation for this to be the interesting case.
+    const hadIt = !!S.verifiers.devA;
+    if (!hadIt) invoke('op', 'accredit', ['devA'], { tag: 'setup', label: 'Accredit Rio Verde Forestry as a verifier' });
+    let p = S.projects.find(x => x.developer === 'devA' && x.status === 'Registered');
+    if (!p) { invoke('devA', 'register', ['Rio Verde Private Reserve', METHODOLOGIES[0], 'BR'], { tag: 'setup' }); p = S.projects[S.projects.length - 1]; }
+    const e = invoke('devA', 'verify', [p.id, 250000], { label: `Self-attest “${p.name}” at 250,000 t` });
+    if (!hadIt) invoke('op', 'revoke', ['devA'], { tag: 'cleanup', label: 'Revoke the temporary accreditation' });
+    return e;
+  },
+  ceiling() {
+    const p = S.projects.find(x => x.status === 'Verified' && S.verifiers[x.verifier]);
+    if (!p) return null;
+    const over = Math.max(1, p.ceiling - p.issued + 1);
+    return invoke(p.verifier, 'issue', [p.id, 2025, over], { label: `${t(over)} t into “${p.name}” — ${t(p.ceiling - p.issued)} t of headroom left` });
+  },
+  conflict() {
+    const p = S.projects.find(x => x.verifier && S.batches.some(b => b.projectId === x.id));
+    if (!p) return null;
+    const v = p.verifier;
+    const b = S.batches.find(x => x.projectId === p.id && (held(v, x.id) > 0 || held(p.developer, x.id) > 0));
+    if (!b) return null;
+    if (held(v, b.id) === 0) invoke(p.developer, 'transfer', [v, b.id, Math.min(100, held(p.developer, b.id))], { tag: 'setup', label: `${nm(p.developer)} hands the verifier some credits` });
+    const amt = held(v, b.id);
+    return invoke(v, 'list', [b.id, amt, 14], { label: `${nm(v)} lists ${t(amt)} t from a project it attested` });
+  },
+  double() {
+    const r = S.retirements[S.retirements.length - 1];
+    if (!r) return null;
+    const h = held(r.retiredBy, r.batchId);
+    const amt = r.amount > h ? r.amount : h + 1;
+    return invoke(r.retiredBy, 'retire', [r.batchId, amt, r.beneficiary, r.reason], { label: `Re-claim certificate #${r.id}: ${t(amt)} t again (holds ${t(h)} t)` });
+  },
+  unfunded() {
+    const o = S.offers.find(x => x.active && x.seller !== 'ver2' && held(x.seller, x.batchId) > 0);
+    if (!o) return null;
+    const amt = Math.min(o.remaining, held(o.seller, o.batchId), 100);
+    return invoke('ver2', 'buy', [o.id, amt], { label: `${t(amt)} t from offer #${o.id} with ${usd(S.usdc.ver2)}` });
+  },
+};
+
+document.querySelector('.checks').addEventListener('click', e => {
+  const b = e.target.closest('[data-check]'); if (!b) return;
+  const res = CHECKS[b.dataset.check]();
+  render();
+  if (res) toast(res);
+  else toast({ ok: false, err: { host: true, message: 'Nothing to try this against in the current state — reset the sandbox.' } });
+  document.querySelector('.side .log').scrollIntoView({ block: 'nearest' });
+});
+
+/* ------------------------------------------------------------ guided lifecycle */
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const LIFECYCLE_NAMES = ['Atlantic Forest Corridor', 'Pantanal Wetland Recovery', 'Cerrado Native Regrowth', 'Xingu Riparian Restoration'];
+let playing = false;
+
+async function playLifecycle() {
+  if (playing) return;
+  playing = true;
+  document.body.classList.add('busy');
+  const btn = $('#playBtn span');
+  const step = async (who, fn, args, tabName, title, opts = {}) => {
+    btn.textContent = title;
+    actor = who;
+    const e = act(who, fn, args, { ...opts, okTitle: title });
+    setTab(tabName);
+    await sleep(1500);
+    return e;
+  };
+  try {
+    if (!S.verifiers.ver) await step('op', 'accredit', ['ver'], 'overview', 'Operator accredits Terra Assurance');
+    const used = new Set(S.projects.map(p => p.name));
+    const name = LIFECYCLE_NAMES.find(n => !used.has(n)) || `Atlantic Forest Corridor ${S.projects.length}`;
+
+    const reg = await step('devA', 'register', [name, METHODOLOGIES[0], 'BR'], 'projects', '1 / 6 · Developer registers the project');
+    const pid = reg.ret;
+    await step('ver', 'verify', [pid, 20000], 'projects', '2 / 6 · Verifier attests, ceiling 20,000 t');
+    const iss = await step('ver', 'issue', [pid, 2025, 6000], 'overview', '3 / 6 · Verifier issues 6,000 t');
+    const off = await step('devA', 'list', [iss.ret, 3000, 16], 'market', '4 / 6 · Developer lists 3,000 t at 16 USDC');
+    await step('buyer2', 'buy', [off.ret, 1500], 'market', '5 / 6 · Halden Glassworks buys 1,500 t');
+    const ret = await step('buyer2', 'retire', [iss.ret, 1000, 'Halden Glassworks AS', 'FY2026 process-heat emissions'], 'certs', '6 / 6 · Halden retires 1,000 t');
+    if (ret.ok) openCert(ret.ret);
+  } finally {
+    btn.textContent = 'Play it again';
+    document.body.classList.remove('busy');
+    playing = false;
+  }
+}
+$('#playBtn').addEventListener('click', playLifecycle);
+
+/* ------------------------------------------------------------ go */
+seed();
+render();
 </script>
+</body>
+</html>
